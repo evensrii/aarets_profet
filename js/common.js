@@ -67,7 +67,7 @@ window.Quiz = (function () {
     const pts = pointsText(q);
     return [
       el("span", { class: "qtext" },
-        el("span", { class: "qnum" }, String(i + 1).padStart(2, "0")),
+        el("span", { class: "qnum" }, String(i + 1)),
         el("span", {}, q.text, extra || null)),
       pts ? el("span", { class: "points" }, pts) : null,
     ];
