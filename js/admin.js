@@ -1,0 +1,147 @@
+(function () {
+  const { C, rpc, el } = Quiz;
+  const root = document.getElementById("main");
+  const CODE_KEY = "quiz-admin-code";
+
+  document.title = "Admin – " + C.title;
+  document.getElementById("title").textContent = "Admin – " + C.title;
+
+  function code() { return sessionStorage.getItem(CODE_KEY); }
+
+  function renderLogin(message) {
+    const input = el("input", { type: "password", placeholder: "Admin-kode", required: true, autocomplete: "current-password" });
+    const form = el("form", { class: "card" },
+      el("label", { class: "field" }, el("span", {}, "Admin-kode"), input),
+      message ? el("p", { class: "error" }, message) : null,
+      el("div", { class: "actions" }, el("button", { type: "submit", class: "primary" }, "Logg inn")));
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      sessionStorage.setItem(CODE_KEY, input.value);
+      load();
+    });
+    root.replaceChildren(form);
+    input.focus();
+  }
+
+  async function load() {
+    if (!Quiz.configured()) { root.replaceChildren(Quiz.notConfiguredNotice()); return; }
+    if (!code()) { renderLogin(); return; }
+    let data;
+    try {
+      data = await rpc("admin_overview", { p_code: code() });
+    } catch (e) {
+      sessionStorage.removeItem(CODE_KEY);
+      renderLogin(e.message);
+      return;
+    }
+    render(data);
+  }
+
+  function render({ revealed, submissions }) {
+    const names = submissions.map((s) => s.name);
+    const missing = Quiz.missing(names);
+    const fmt = (d) => new Date(d).toLocaleString("nb-NO", { dateStyle: "short", timeStyle: "short" });
+
+    const toggle = el("button", {
+      class: revealed ? "danger" : "primary big",
+      onclick: async () => {
+        let msg = revealed
+          ? "Skjule svarene igjen? Da kan folk levere svar på nytt."
+          : `Avsløre alle svarene for alle med lenken nå? (${submissions.length} har svart)`;
+        if (!revealed && missing.length) msg += `\n\nOBS: Disse har ikke svart: ${missing.join(", ")}`;
+        if (!confirm(msg)) return;
+        try {
+          await rpc("admin_set_revealed", { p_code: code(), p_revealed: !revealed });
+          load();
+        } catch (e) { alert(e.message); }
+      },
+    }, revealed ? "Skjul svarene igjen" : "Avslør svarene 🔮");
+
+    root.replaceChildren(
+      el("div", { class: "card status" + (revealed ? " revealed" : "") },
+        el("p", {}, el("strong", {}, "Status: "), revealed
+          ? "Svarene er avslørt, og nye svar tas ikke imot."
+          : "Svarene er skjult. Folk kan levere svar."),
+        (C.participants || []).length
+          ? el("p", {}, missing.length ? "Venter på: " + missing.join(", ") : "Alle på deltakerlisten har svart ✅")
+          : null,
+        el("div", { class: "actions" }, toggle,
+          el("a", { class: "button", href: "./" }, "Gå til quizen"))),
+      revealed
+        ? el("div", { class: "card" },
+            el("h2", {}, "Eksporter resultatene"),
+            el("p", { class: "muted small" },
+              "Last ned alle svarene, så har du dem selv om Supabase-prosjektet pauses eller slettes. " +
+              "CSV åpnes i Excel, og JSON inneholder alt, også spørsmålene."),
+            el("div", { class: "actions" },
+              el("button", { onclick: () => exportResults("csv") }, "Last ned CSV (Excel)"),
+              el("button", { onclick: () => exportResults("json") }, "Last ned JSON")))
+        : null,
+      el("div", { class: "card" },
+        el("h2", {}, `Leverte svar (${submissions.length})`),
+        submissions.length
+          ? el("ul", { class: "admin-list" }, submissions.map((s) =>
+              el("li", {},
+                el("span", { class: "who" }, s.name),
+                el("span", { class: "muted small" }, fmt(s.created_at)),
+                el("button", {
+                  class: "small danger",
+                  onclick: async () => {
+                    if (!confirm(`Slette svarene til «${s.name}»? Det kan ikke angres.`)) return;
+                    try {
+                      await rpc("admin_delete_submission", { p_code: code(), p_id: s.id });
+                      load();
+                    } catch (e) { alert(e.message); }
+                  },
+                }, "Slett"))))
+          : el("p", { class: "muted" }, "Ingen har svart ennå.")),
+      el("div", { class: "actions" },
+        el("button", { class: "link", onclick: () => load() }, "Oppdater"),
+        el("button", { class: "link", onclick: () => { sessionStorage.removeItem(CODE_KEY); renderLogin(); } }, "Logg ut")));
+  }
+
+  async function exportResults(format) {
+    let rows;
+    try {
+      rows = await rpc("quiz_results");
+    } catch (e) { alert(e.message); return; }
+
+    const slug = C.title.toLowerCase().replace(/[^a-z0-9æøå]+/g, "-").replace(/^-|-$/g, "") || "resultater";
+    if (format === "json") {
+      const data = {
+        title: C.title,
+        exported_at: new Date().toISOString(),
+        questions: C.questions,
+        submissions: rows,
+      };
+      download(`${slug}.json`, JSON.stringify(data, null, 2), "application/json");
+    } else {
+      // Semikolon og BOM, så norsk Excel åpner fila riktig med æøå
+      const cell = (v) => {
+        const s = v == null ? "" : String(v);
+        return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const header = ["Navn", "Levert", ...C.questions.map((q) => q.text + (q.unit ? ` (${q.unit})` : ""))];
+      const lines = [header, ...rows.map((r) => [
+        r.name,
+        new Date(r.created_at).toLocaleString("nb-NO"),
+        ...C.questions.map((q) => {
+          const v = r.answers[q.id];
+          return q.type === "number" && v != null ? String(v).replace(".", ",") : v;
+        }),
+      ])].map((cols) => cols.map(cell).join(";"));
+      download(`${slug}.csv`, "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
+    }
+  }
+
+  function download(filename, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = el("a", { href: url, download: filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  load();
+})();

@@ -1,0 +1,276 @@
+(function () {
+  const { C, rpc, el, formatAnswer } = Quiz;
+  const statusBox = document.getElementById("status");
+  const main = document.getElementById("main");
+  const keyBase = "quiz:" + C.title + ":";
+  const SUBMITTED_KEY = keyBase + "submitted";
+  const DRAFT_KEY = keyBase + "draft";
+
+  const POLL_MS = 20000;
+  let pollTimer = null;
+  let mode = null; // "form" | "done" | "results"
+  let showFormAnyway = false;
+
+  document.title = C.title;
+  document.getElementById("title").textContent = C.title;
+  document.getElementById("intro").textContent = C.intro || "";
+
+  // ---------------------------------------------------------------- status
+  async function refresh() {
+    if (!Quiz.configured()) {
+      main.replaceChildren(Quiz.notConfiguredNotice());
+      return;
+    }
+    let status;
+    try {
+      status = await rpc("quiz_status");
+    } catch (e) {
+      statusBox.replaceChildren(el("div", { class: "card error" }, "Fikk ikke kontakt med databasen: " + e.message));
+      return;
+    }
+
+    if (status.revealed) {
+      stopPolling();
+      if (mode !== "results") {
+        try {
+          renderResults(await rpc("quiz_results"));
+        } catch (e) {
+          main.replaceChildren(el("div", { class: "card error" }, e.message));
+        }
+      }
+      return;
+    }
+
+    renderStatus(status.names || []);
+    const wanted = localStorage.getItem(SUBMITTED_KEY) && !showFormAnyway ? "done" : "form";
+    if (mode !== wanted) {
+      mode = wanted;
+      wanted === "form" ? renderForm() : renderDone();
+    }
+    startPolling();
+  }
+
+  function startPolling() {
+    if (!pollTimer) pollTimer = setInterval(refresh, POLL_MS);
+  }
+  function stopPolling() {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+
+  function renderStatus(names) {
+    const missing = Quiz.missing(names);
+    statusBox.replaceChildren(
+      el("div", { class: "card status" },
+        el("div", { class: "status-line" },
+          el("strong", {}, names.length === 1 ? "1 har svart" : `${names.length} har svart`),
+          missing.length || !(C.participants || []).length ? null : el("span", { class: "pill ok" }, "Alle har svart!")),
+        names.length ? el("div", { class: "chips" }, names.map((n) => el("span", { class: "chip" }, n))) : null,
+        missing.length ? el("p", { class: "muted" }, "Venter på: " + missing.join(", ")) : null,
+        el("p", { class: "muted small" }, "Svarene vises her når alle har levert og admin har avslørt dem."))
+    );
+  }
+
+  // ---------------------------------------------------------------- skjema
+  function loadDraft() {
+    try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || {}; } catch { return {}; }
+  }
+
+  function renderForm() {
+    const draft = loadDraft();
+    const draftAnswers = draft.answers || {};
+    const errorBox = el("div", { class: "error", hidden: true });
+    const submitBtn = el("button", { type: "submit", class: "primary" }, "Lever svarene");
+
+    const nameInput = el("input", {
+      type: "text", name: "name", maxlength: "40", autocomplete: "name",
+      required: true, list: "participants", placeholder: "Navnet ditt",
+    });
+    nameInput.value = draft.name || "";
+
+    const questionNodes = C.questions.map((q, i) => {
+      const required = q.required !== false;
+      const name = "q_" + q.id;
+      const saved = draftAnswers[q.id];
+      let input;
+      if (q.type === "choice") {
+        input = el("div", { class: "options" }, q.options.map((opt) =>
+          el("label", { class: "option" },
+            el("input", { type: "radio", name, value: opt, required, checked: saved === opt }),
+            el("span", {}, opt))));
+      } else if (q.type === "longtext") {
+        input = el("textarea", { name, rows: "3", required, maxlength: "1000" });
+        input.value = saved || "";
+      } else if (q.type === "number") {
+        input = el("div", { class: "number-row" },
+          el("input", { type: "number", step: "any", name, required, inputmode: "decimal" }),
+          q.unit ? el("span", { class: "unit" }, q.unit) : null);
+        if (saved != null) input.querySelector("input").value = saved;
+      } else {
+        input = el("input", { type: "text", name, required, maxlength: "200" });
+        input.value = saved || "";
+      }
+      return el("fieldset", { class: "card question" },
+        el("legend", {},
+          el("span", { class: "qnum" }, i + 1 + "."), " ", q.text,
+          required ? null : el("span", { class: "muted small" }, " (valgfritt)")),
+        input);
+    });
+
+    const form = el("form", { id: "quiz-form", novalidate: false },
+      el("div", { class: "card" },
+        el("label", { class: "field" }, el("span", {}, "Ditt navn"), nameInput),
+        el("datalist", { id: "participants" }, (C.participants || []).map((p) => el("option", { value: p })))),
+      questionNodes,
+      errorBox,
+      el("div", { class: "actions" }, submitBtn));
+
+    function collect() {
+      const fd = new FormData(form);
+      const answers = {};
+      for (const q of C.questions) {
+        let v = fd.get("q_" + q.id);
+        if (v == null) continue;
+        v = String(v).trim();
+        if (v === "") continue;
+        answers[q.id] = q.type === "number" ? Number(v.replace(",", ".")) : v;
+      }
+      return { name: String(fd.get("name") || "").trim(), answers };
+    }
+
+    form.addEventListener("input", () => localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())));
+    form.addEventListener("change", () => localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())));
+
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      errorBox.hidden = true;
+      if (!form.reportValidity()) return;
+      const { name, answers } = collect();
+      if (!confirm(`Lever svarene som «${name}»? Du kan ikke endre dem etterpå.`)) return;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Leverer …";
+      try {
+        await rpc("submit_answers", { p_name: name, p_answers: answers });
+        localStorage.setItem(SUBMITTED_KEY, name);
+        localStorage.removeItem(DRAFT_KEY);
+        showFormAnyway = false;
+        mode = null;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        await refresh();
+      } catch (e) {
+        errorBox.textContent = e.message;
+        errorBox.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Lever svarene";
+      }
+    });
+
+    main.replaceChildren(form);
+  }
+
+  function renderDone() {
+    const name = localStorage.getItem(SUBMITTED_KEY);
+    main.replaceChildren(
+      el("div", { class: "card done" },
+        el("h2", {}, `Takk, ${name}! 🔮`),
+        el("p", {}, "Svarene dine er levert. Denne siden oppdaterer seg selv, og viser alles svar så snart de blir avslørt."),
+        el("button", { class: "link", onclick: () => { showFormAnyway = true; mode = null; refresh(); } },
+          "Skal noen andre svare fra denne enheten?")));
+  }
+
+  // ---------------------------------------------------------------- resultater
+  function renderResults(rows) {
+    mode = "results";
+    statusBox.replaceChildren(
+      el("div", { class: "card status revealed" },
+        el("strong", {}, "Svarene er avslørt! "),
+        `${rows.length} ${rows.length === 1 ? "deltaker" : "deltakere"}.`));
+
+    const content = el("div");
+    const tabs = [
+      ["Per spørsmål", () => byQuestion(rows)],
+      ["Per person", () => byPerson(rows)],
+    ];
+    const tabButtons = tabs.map(([label, render], i) =>
+      el("button", {
+        class: "tab" + (i === 0 ? " active" : ""),
+        onclick: (ev) => {
+          tabButtons.forEach((b) => b.classList.remove("active"));
+          ev.currentTarget.classList.add("active");
+          content.replaceChildren(render());
+        },
+      }, label));
+
+    content.replaceChildren(byQuestion(rows));
+    main.replaceChildren(el("div", { class: "tabs" }, tabButtons), content);
+  }
+
+  function byQuestion(rows) {
+    return el("div", {}, C.questions.map((q, i) => {
+      let body;
+      if (q.type === "choice") body = choiceSummary(q, rows);
+      else if (q.type === "number") body = numberSummary(q, rows);
+      else body = el("ul", { class: "answers" }, rows.map((r) =>
+        el("li", {}, el("span", { class: "who" }, r.name), el("span", { class: "what" }, formatAnswer(q, r.answers[q.id])))));
+      return el("section", { class: "card result" },
+        el("h3", {}, el("span", { class: "qnum" }, i + 1 + "."), " ", q.text), body);
+    }));
+  }
+
+  function choiceSummary(q, rows) {
+    const groups = new Map(q.options.map((o) => [o, []]));
+    const blank = [];
+    for (const r of rows) {
+      const v = r.answers[q.id];
+      if (v == null || v === "") { blank.push(r.name); continue; }
+      if (!groups.has(v)) groups.set(v, []);
+      groups.get(v).push(r.name);
+    }
+    const total = rows.length || 1;
+    return el("div", { class: "bars" },
+      [...groups].map(([opt, names]) =>
+        el("div", { class: "bar-row" + (names.length ? "" : " empty") },
+          el("div", { class: "bar-label" },
+            el("span", {}, opt), el("span", { class: "count" }, String(names.length))),
+          el("div", { class: "bar" }, el("div", { class: "fill", style: `width:${(names.length / total) * 100}%` })),
+          names.length ? el("div", { class: "bar-names" }, names.join(", ")) : null)),
+      blank.length ? el("p", { class: "muted small" }, "Ikke svart: " + blank.join(", ")) : null);
+  }
+
+  function numberSummary(q, rows) {
+    const hasNumber = (r) => r.answers[q.id] != null && Number.isFinite(Number(r.answers[q.id]));
+    const vals = rows
+      .filter(hasNumber)
+      .map((r) => ({ name: r.name, v: Number(r.answers[q.id]) }))
+      .sort((a, b) => a.v - b.v);
+    const blank = rows.filter((r) => !hasNumber(r)).map((r) => r.name);
+    const nums = vals.map((x) => x.v);
+    const avg = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+    const med = nums.length
+      ? (nums.length % 2 ? nums[(nums.length - 1) / 2] : (nums[nums.length / 2 - 1] + nums[nums.length / 2]) / 2)
+      : null;
+    const round = (x) => Math.round(x * 100) / 100;
+    return el("div", {},
+      el("ul", { class: "answers" }, vals.map((x) =>
+        el("li", {}, el("span", { class: "who" }, x.name), el("span", { class: "what" }, formatAnswer(q, x.v))))),
+      nums.length ? el("p", { class: "muted small" },
+        `Snitt: ${formatAnswer(q, round(avg))} · Median: ${formatAnswer(q, round(med))} · ` +
+        `Lavest: ${formatAnswer(q, nums[0])} · Høyest: ${formatAnswer(q, nums[nums.length - 1])}`) : null,
+      blank.length ? el("p", { class: "muted small" }, "Ikke svart: " + blank.join(", ")) : null);
+  }
+
+  function byPerson(rows) {
+    return el("div", { class: "people" }, rows.map((r) =>
+      el("section", { class: "card person" },
+        el("h3", {}, r.name),
+        el("ol", {}, C.questions.map((q) =>
+          el("li", {}, el("div", { class: "muted small" }, q.text), el("div", { class: "what" }, formatAnswer(q, r.answers[q.id]))))))));
+  }
+
+  // Oppdater straks fanen blir synlig igjen (f.eks. når mobilen låses opp)
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && mode !== "results") refresh();
+  });
+
+  refresh();
+})();
