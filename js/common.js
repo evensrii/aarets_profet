@@ -81,22 +81,11 @@ window.Quiz = (function () {
     const rules = C.rules || [];
     const max = maxPoints();
     if (!rules.length && !max) return null;
-    const pointed = C.questions.filter((q) => q.points);
-    return el("details", { class: "card rules" },
-      el("summary", {},
-        el("span", { class: "rules-title" }, "Poeng og regler"),
+    return el("section", { class: "rules" },
+      el("div", { class: "rules-head" },
+        el("span", { class: "rules-title" }, "Regler"),
         max ? el("span", { class: "rules-max" }, `Maks ${max} poeng`) : null),
-      rules.length ? el("ul", { class: "rules-list" }, rules.map((r) => el("li", {}, r))) : null,
-      pointed.length
-        ? el("table", { class: "points-table" },
-            el("thead", {}, el("tr", {}, el("th", {}, "Spørsmål"), el("th", {}, "Poeng"), el("th", {}, "Slik beregnes det"))),
-            el("tbody", {}, pointed.map((q) =>
-              el("tr", {},
-                el("td", {}, q.text),
-                el("td", { class: "num" }, pointsText(q)),
-                el("td", { class: "muted" }, q.scoring || "")))),
-            el("tfoot", {}, el("tr", {}, el("td", {}, "Totalt"), el("td", { class: "num" }, `${max} poeng`), el("td", {}))))
-        : null);
+      rules.length ? el("ul", { class: "rules-list" }, rules.map((r) => el("li", {}, r))) : null);
   }
 
   function missing(names) {

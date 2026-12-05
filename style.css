@@ -87,12 +87,16 @@ div.error { margin: 12px 0; }
 /* ---------- status ---------- */
 .status { text-align: center; }
 .status p { margin: 8px 0 0; }
-.status-line { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
-.status-line strong { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; }
 .status.revealed { border-color: var(--gold); background: var(--gold-soft); }
 .status.revealed strong { font-family: var(--serif); font-size: 1.35rem; }
 
-.chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.status-bar { text-align: center; margin: 8px 0 26px; font-size: 0.9rem; }
+.status-bar p { margin: 0; }
+.status-bar strong { font-weight: 600; }
+.status-bar .pill { margin-left: 8px; }
+.status-bar .small { margin-top: 6px; }
+
+.chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip, .pill {
   border: 1px solid var(--line-strong);
   color: var(--text);
@@ -103,63 +107,26 @@ div.error { margin: 12px 0; }
 }
 .pill.ok { color: var(--ok); border-color: var(--ok); background: transparent; }
 
-/* ---------- poeng og regler ---------- */
-.rules { padding: 0; }
-.rules summary {
-  list-style: none;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 28px;
+/* ---------- regler ---------- */
+.rules {
+  margin: 10px 0 14px;
+  padding: 16px 22px;
+  border-left: 2px solid var(--gold);
+  background: var(--gold-soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.9rem;
 }
-.rules summary::-webkit-details-marker { display: none; }
-.rules summary::after {
-  content: "+";
-  font-family: var(--serif);
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--gold);
-}
-.rules[open] summary::after { content: "−"; }
-.rules-title { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
+.rules-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.rules-title { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
 .rules-max {
-  margin-left: auto;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--gold);
 }
-.rules-list { margin: 0; padding: 0 28px 4px 48px; color: var(--text); }
-.rules-list li { margin-bottom: 6px; }
-
-.points-table {
-  width: calc(100% - 56px);
-  margin: 12px 28px 24px;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-.points-table th {
-  text-align: left;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding: 8px 10px 8px 0;
-  border-bottom: 1px solid var(--line-strong);
-}
-.points-table td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.points-table .num { white-space: nowrap; font-weight: 600; color: var(--gold); }
-.points-table tfoot td { border-bottom: none; font-weight: 600; padding-top: 12px; }
-@media (max-width: 520px) {
-  .rules summary { padding: 16px 18px; }
-  .rules-list { padding: 0 18px 4px 36px; }
-  .points-table { width: calc(100% - 36px); margin: 12px 18px 20px; }
-  .points-table th:nth-child(3), .points-table td:nth-child(3) { display: none; }
-}
+.rules-list { margin: 0; padding-left: 18px; }
+.rules-list li { margin-bottom: 3px; }
 
 /* ---------- spørsmål ---------- */
 fieldset.question { border: 1px solid var(--line); min-width: 0; }

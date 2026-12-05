@@ -43,7 +43,14 @@
       return;
     }
 
-    renderStatus(status.names || []);
+    const names = status.names || [];
+    // Hvis admin har slettet svaret som ble levert fra denne enheten, vis skjemaet igjen
+    const mine = localStorage.getItem(SUBMITTED_KEY);
+    if (mine && !names.some((n) => n.toLowerCase() === mine.toLowerCase())) {
+      localStorage.removeItem(SUBMITTED_KEY);
+    }
+
+    renderStatus(names);
     const wanted = localStorage.getItem(SUBMITTED_KEY) && !showFormAnyway ? "done" : "form";
     if (mode !== wanted) {
       mode = wanted;
@@ -63,13 +70,13 @@
   function renderStatus(names) {
     const missing = Quiz.missing(names);
     statusBox.replaceChildren(
-      el("div", { class: "card status" },
-        el("div", { class: "status-line" },
-          el("strong", {}, names.length === 1 ? "1 har svart" : `${names.length} har svart`),
-          missing.length || !(C.participants || []).length ? null : el("span", { class: "pill ok" }, "Alle har svart!")),
+      el("div", { class: "status-bar" },
+        el("p", {},
+          el("strong", {}, names.length === 0 ? "Ingen har svart ennå" : names.length === 1 ? "1 har svart" : `${names.length} har svart`),
+          missing.length || !(C.participants || []).length ? null : el("span", { class: "pill ok" }, "Alle har svart!"),
+          el("span", { class: "muted" }, " · Svarene vises når alle har levert og admin avslører dem.")),
         names.length ? el("div", { class: "chips" }, names.map((n) => el("span", { class: "chip" }, n))) : null,
-        missing.length ? el("p", { class: "muted" }, "Venter på: " + missing.join(", ")) : null,
-        el("p", { class: "muted small" }, "Svarene vises her når alle har levert og admin har avslørt dem."))
+        missing.length ? el("p", { class: "muted small" }, "Venter på: " + missing.join(", ")) : null)
     );
   }
 
