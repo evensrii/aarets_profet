@@ -4,7 +4,7 @@
   const CODE_KEY = "quiz-admin-code";
 
   document.title = "Admin – " + C.title;
-  document.getElementById("title").textContent = "Admin – " + C.title;
+  document.getElementById("title").textContent = C.title;
 
   function code() { return sessionStorage.getItem(CODE_KEY); }
 

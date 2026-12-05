@@ -14,6 +14,8 @@
   document.title = C.title;
   document.getElementById("title").textContent = C.title;
   document.getElementById("intro").textContent = C.intro || "";
+  const rules = Quiz.rulesCard();
+  if (rules) document.getElementById("rules").replaceChildren(rules);
 
   // ---------------------------------------------------------------- status
   async function refresh() {
@@ -112,8 +114,8 @@
       }
       return el("fieldset", { class: "card question" },
         el("legend", {},
-          el("span", { class: "qnum" }, i + 1 + "."), " ", q.text,
-          required ? null : el("span", { class: "muted small" }, " (valgfritt)")),
+          Quiz.questionHeading(q, i, required ? null : el("span", { class: "optional" }, " (valgfritt)"))),
+        Quiz.scoringNote(q),
         input);
     });
 
@@ -213,7 +215,7 @@
       else body = el("ul", { class: "answers" }, rows.map((r) =>
         el("li", {}, el("span", { class: "who" }, r.name), el("span", { class: "what" }, formatAnswer(q, r.answers[q.id])))));
       return el("section", { class: "card result" },
-        el("h3", {}, el("span", { class: "qnum" }, i + 1 + "."), " ", q.text), body);
+        el("h3", {}, Quiz.questionHeading(q, i)), Quiz.scoringNote(q), body);
     }));
   }
 
