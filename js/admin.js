@@ -37,17 +37,28 @@
     render(data);
   }
 
-  function render({ revealed, submissions }) {
+  function render({ revealed, closed, deadline, auto_reveal, submissions }) {
     const names = submissions.map((s) => s.name);
     const missing = Quiz.missing(names);
     const fmt = (d) => new Date(d).toLocaleString("nb-NO", { dateStyle: "short", timeStyle: "short" });
+    const deadlineText = deadline ? fmt(deadline) : null;
+
+    let statusText;
+    if (revealed) statusText = "Svarene er avslørt og synlige for alle.";
+    else if (closed) statusText = "Svarfristen har gått ut, men svarene er skjult.";
+    else if (deadline && auto_reveal) statusText = `Svarene er skjult. Folk kan levere svar frem til ${deadlineText}. Da blir svarene automatisk synlige for alle.`;
+    else if (deadline) statusText = `Svarene er skjult. Folk kan levere svar frem til ${deadlineText}. Automatisk avsløring er slått av.`;
+    else statusText = "Svarene er skjult. Folk kan levere svar.";
 
     const toggle = el("button", {
       class: revealed ? "danger" : "primary big",
       onclick: async () => {
         let msg = revealed
-          ? "Skjule svarene igjen? Da kan folk levere svar på nytt."
-          : `Avsløre alle svarene for alle med lenken nå? (${submissions.length} har svart)`;
+          ? (closed
+              ? "Skjule svarene igjen? Den automatiske avsløringen slås da av, så svarene forblir skjult til du avslører dem."
+              : "Skjule svarene igjen? Da kan folk levere svar igjen frem til fristen.")
+          : `Avsløre alle svarene for alle med lenken nå? (${submissions.length} har svart)` +
+            (closed ? "" : "\n\nSvarfristen har ikke gått ut, så det tas ikke imot flere svar etter dette.");
         if (!revealed && missing.length) msg += `\n\nOBS: Disse har ikke svart: ${missing.join(", ")}`;
         if (!confirm(msg)) return;
         try {
@@ -59,9 +70,10 @@
 
     root.replaceChildren(
       el("div", { class: "card status" + (revealed ? " revealed" : "") },
-        el("p", {}, el("strong", {}, "Status: "), revealed
-          ? "Svarene er avslørt, og nye svar tas ikke imot."
-          : "Svarene er skjult. Folk kan levere svar."),
+        el("p", {}, el("strong", {}, "Status: "), statusText),
+        deadline === undefined
+          ? el("p", { class: "error" }, "Databasen mangler svarfrist. Kjør supabase/setup.sql på nytt i Supabase.")
+          : null,
         (C.participants || []).length
           ? el("p", {}, missing.length ? "Venter på: " + missing.join(", ") : "Alle på deltakerlisten har svart ✅")
           : null,

@@ -32,9 +32,12 @@ Svarene er skjult til du avslører dem fra admin-siden, og da ser alle en oppsum
    `help` er en forklaring under spørsmålet, og `points` er hvor mange poeng det gir.
    Kommentarene øverst i `sections` forklarer alle feltene.
 4. Introduksjonen, datoene og reglene står i `intro`. I teksten blir `{spm:ID}` byttet ut med
-   riktig spørsmålsnummer. `deadline` er svarfristen. Etter den viser siden ikke lenger skjemaet.
-   Fristen håndheves bare i nettleseren, ikke i databasen. Siden summerer maks poeng, men selve
-   poengutregningen gjør dere når året er omme, for eksempel i den eksporterte CSV-fila.
+   riktig spørsmålsnummer. Siden summerer maks poeng, men selve poengutregningen gjør dere
+   når året er omme, for eksempel i den eksporterte CSV-fila.
+5. Svarfristen som faktisk gjelder, ligger i databasen (`settings.deadline`, satt i `setup.sql`).
+   Da stenges innsendingen, og svarene blir automatisk synlige for alle. `deadline` i
+   `config.js` brukes bare som reserve. Vil du flytte fristen, endrer du den begge steder, og i
+   SQL Editor kjører du `update public.settings set deadline = '2026-12-30 23:59:59+01';`.
 
 ### 3. Test lokalt (valgfritt)
 ```
@@ -52,13 +55,16 @@ Slett testsvarene fra admin-siden før du deler lenken.
 
 ## Slik fungerer det
 - Nettleseren har aldri direkte tilgang til tabellene. Den kan bare kalle funksjonene i
-  `setup.sql`, og `quiz_results()` gir ingenting før du har trykket **Avslør**.
+  `setup.sql`, og `quiz_results()` gir ingenting før svarene er avslørt.
   Ingen kan altså lure seg til å se svarene ved å åpne utviklerverktøyene.
+- Svarene avsløres automatisk når svarfristen går ut. Du kan også avsløre dem tidligere med
+  **Avslør** på admin-siden.
 - Før avsløringen ser alle *hvem* som har svart, men ikke *hva* de har svart.
 - Et navn kan bare brukes én gang. Hvis noen sender inn feil, sletter du svaret deres
   på admin-siden, og så kan de svare på nytt.
-- Etter avsløringen tas det ikke imot flere svar. Skjuler du svarene igjen, åpner
-  innsendingen seg igjen.
+- Etter fristen eller avsløringen tas det ikke imot flere svar. Skjuler du svarene igjen
+  før fristen, åpner innsendingen seg igjen. Skjuler du dem etter fristen, slås den
+  automatiske avsløringen av.
 - Svarene lagres som utkast i nettleseren mens folk fyller ut, så de mister dem ikke
   hvis siden lastes på nytt.
 - Hvert spørsmål har en fast `id`. Du kan rette skrivefeil i spørsmålsteksten etter at folk har

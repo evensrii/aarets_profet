@@ -1,12 +1,15 @@
 -- =====================================================================
 -- Årets profet – databaseoppsett for Supabase
 -- Lim inn hele filen i Supabase → SQL Editor → Run.
--- Trygt å kjøre flere ganger.
+-- Trygt å kjøre flere ganger: eksisterende svar og admin-kode beholdes.
 --
 -- Sikkerhetsmodell:
 --   * Tabellene er stengt for nettleseren (RLS på, ingen policies).
 --   * Nettsiden snakker KUN med databasen via funksjonene under.
---   * quiz_results() gir ingenting før admin har slått på "revealed".
+--   * quiz_results() gir ingenting før svarene er avslørt.
+--   * Svarene avsløres automatisk når svarfristen går ut, eller tidligere
+--     hvis admin trykker «Avslør».
+--   * Etter svarfristen tas det ikke imot flere svar.
 --   * Admin-funksjonene krever den hemmelige admin-koden.
 -- =====================================================================
 
@@ -17,6 +20,12 @@ create table if not exists public.settings (
   admin_code  text not null
 );
 
+-- Svarfrist. Svarene avsløres automatisk da (så lenge auto_reveal er på).
+-- Endre fristen med:
+--   update public.settings set deadline = '2026-12-30 23:59:59+01';
+alter table public.settings add column if not exists deadline    timestamptz;
+alter table public.settings add column if not exists auto_reveal boolean not null default true;
+
 -- Lager en tilfeldig admin-kode første gang. Se den med:
 --   select admin_code from public.settings;
 -- eller sett din egen (IKKE lagre den i repoet):
@@ -24,6 +33,11 @@ create table if not exists public.settings (
 insert into public.settings (id, admin_code)
 values (1, substr(md5(random()::text || clock_timestamp()::text), 1, 16))
 on conflict (id) do nothing;
+
+-- Setter svarfristen hvis den ikke er satt fra før
+update public.settings
+   set deadline = '2026-12-30 23:59:59+01'
+ where id = 1 and deadline is null;
 
 create table if not exists public.submissions (
   id          bigint generated always as identity primary key,
@@ -41,15 +55,39 @@ revoke all on public.settings    from anon, authenticated;
 revoke all on public.submissions from anon, authenticated;
 
 
+-- ---------- Interne hjelpefunksjoner ----------
+
+-- Er svarene avslørt? Enten manuelt av admin, eller fordi fristen har gått ut.
+create or replace function public.quiz_is_revealed()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select s.revealed
+      or (s.auto_reveal and s.deadline is not null and now() >= s.deadline)
+  from settings s where s.id = 1;
+$$;
+
+-- Har svarfristen gått ut?
+create or replace function public.quiz_is_closed()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select s.deadline is not null and now() >= s.deadline
+  from settings s where s.id = 1;
+$$;
+
+
 -- ---------- Offentlige funksjoner ----------
 
--- Status: er svarene avslørt, og hvem har levert (kun navn, ikke svar)
+-- Status: avslørt?, frist, og hvem som har levert (kun navn, ikke svar)
 create or replace function public.quiz_status()
 returns json
 language sql stable security definer set search_path = public
 as $$
   select json_build_object(
-    'revealed', (select revealed from settings where id = 1),
+    'revealed', quiz_is_revealed(),
+    'closed',   quiz_is_closed(),
+    'deadline', (select deadline from settings where id = 1),
     'names', coalesce(
       (select json_agg(name order by created_at) from submissions),
       '[]'::json)
@@ -71,7 +109,10 @@ begin
      or length(p_answers::text) > 50000 then
     raise exception 'Ugyldige svar.';
   end if;
-  if (select revealed from settings where id = 1) then
+  if quiz_is_closed() then
+    raise exception 'Beklager, svarfristen har gått ut.';
+  end if;
+  if quiz_is_revealed() then
     raise exception 'Det er for sent – svarene er allerede avslørt.';
   end if;
 
@@ -83,13 +124,13 @@ begin
 end;
 $$;
 
--- Alle svar – kun når admin har avslørt
+-- Alle svar – kun når svarene er avslørt
 create or replace function public.quiz_results()
 returns json
 language plpgsql stable security definer set search_path = public
 as $$
 begin
-  if not (select revealed from settings where id = 1) then
+  if not quiz_is_revealed() then
     raise exception 'Svarene er ikke avslørt ennå.';
   end if;
   return coalesce(
@@ -113,7 +154,10 @@ begin
     raise exception 'Feil admin-kode.';
   end if;
   return json_build_object(
-    'revealed', (select revealed from settings where id = 1),
+    'revealed',    quiz_is_revealed(),
+    'closed',      quiz_is_closed(),
+    'deadline',    (select deadline    from settings where id = 1),
+    'auto_reveal', (select auto_reveal from settings where id = 1),
     'submissions', coalesce(
       (select json_agg(json_build_object(
           'id', id, 'name', name, 'created_at', created_at)
@@ -124,6 +168,9 @@ begin
 end;
 $$;
 
+-- Avslør (true) eller skjul (false) svarene.
+-- Skjuler admin svarene etter fristen, slås den automatiske avsløringen av,
+-- ellers ville de blitt synlige igjen med en gang.
 create or replace function public.admin_set_revealed(p_code text, p_revealed boolean)
 returns void
 language plpgsql security definer set search_path = public
@@ -132,7 +179,14 @@ begin
   if p_code is null or p_code <> (select admin_code from settings where id = 1) then
     raise exception 'Feil admin-kode.';
   end if;
-  update settings set revealed = coalesce(p_revealed, false) where id = 1;
+  if coalesce(p_revealed, false) then
+    update settings set revealed = true where id = 1;
+  else
+    update settings
+       set revealed = false,
+           auto_reveal = auto_reveal and not quiz_is_closed()
+     where id = 1;
+  end if;
 end;
 $$;
 
@@ -150,6 +204,9 @@ $$;
 
 
 -- ---------- Rettigheter ----------
+revoke execute on function public.quiz_is_revealed()                     from public, anon, authenticated;
+revoke execute on function public.quiz_is_closed()                       from public, anon, authenticated;
+
 revoke execute on function public.quiz_status()                          from public;
 revoke execute on function public.submit_answers(text, jsonb)            from public;
 revoke execute on function public.quiz_results()                         from public;

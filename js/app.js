@@ -52,8 +52,11 @@
     }
 
     renderStatus(names);
+    // Fristen i databasen gjelder; config.js er bare reserve
+    const closed = typeof status.closed === "boolean" ? status.closed : Quiz.deadlinePassed();
+    scheduleDeadlineRefresh(status.deadline || C.deadline);
     const wanted = localStorage.getItem(SUBMITTED_KEY) && !showFormAnyway ? "done"
-      : Quiz.deadlinePassed() ? "closed"
+      : closed ? "closed"
       : "form";
     if (mode !== wanted) {
       mode = wanted;
@@ -62,6 +65,15 @@
       else renderClosed();
     }
     startPolling();
+  }
+
+  // Hent status på nytt rett etter fristen, så svarene dukker opp med en gang
+  let deadlineTimer = null;
+  function scheduleDeadlineRefresh(iso) {
+    if (deadlineTimer || !iso) return;
+    const ms = Date.parse(iso) - Date.now();
+    if (!(ms > 0) || ms > 86400000) return;
+    deadlineTimer = setTimeout(refresh, ms + 2000);
   }
 
   function startPolling() {
@@ -208,7 +220,7 @@
     main.replaceChildren(
       el("div", { class: "card done" },
         el("h2", {}, `Takk, ${name}! 🔮`),
-        el("p", {}, "Svarene dine er levert. Denne siden oppdaterer seg selv, og viser alles svar så snart de blir avslørt etter svarfristen."),
+        el("p", {}, "Svarene dine er levert. Denne siden oppdaterer seg selv, og viser alles svar automatisk når svarfristen har gått ut."),
         Quiz.deadlinePassed() ? null : el("button", { class: "link", onclick: () => { showFormAnyway = true; mode = null; refresh(); } },
           "Skal noen andre svare fra denne enheten?")));
   }
