@@ -111,7 +111,11 @@
       const data = {
         title: C.title,
         exported_at: new Date().toISOString(),
-        questions: C.questions,
+        questions: Quiz.questions.map((q) => ({
+          num: q.num, id: q.id, section: q.section ? q.section.title : null, topic: q.topic || null,
+          text: q.text, type: q.type, options: q.options, unit: q.unit, help: q.help,
+          points: q.points, pointsLabel: q.pointsLabel,
+        })),
         submissions: rows,
       };
       download(`${slug}.json`, JSON.stringify(data, null, 2), "application/json");
@@ -121,12 +125,13 @@
         const s = v == null ? "" : String(v);
         return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
-      const header = ["Navn", "Levert", ...C.questions.map((q) => q.text + (q.unit ? ` (${q.unit})` : ""))];
+      const header = ["Navn", "Levert", ...Quiz.questions.map((q) => `${q.num}. ${q.text}` + (q.unit ? ` (${q.unit})` : ""))];
       const lines = [header, ...rows.map((r) => [
         r.name,
         new Date(r.created_at).toLocaleString("nb-NO"),
-        ...C.questions.map((q) => {
+        ...Quiz.questions.map((q) => {
           const v = r.answers[q.id];
+          if (Array.isArray(v)) return v.filter((x) => x).join(" / ");
           return q.type === "number" && v != null ? String(v).replace(".", ",") : v;
         }),
       ])].map((cols) => cols.map(cell).join(";"));

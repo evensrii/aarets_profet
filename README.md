@@ -27,12 +27,14 @@ Svarene er skjult til du avslører dem fra admin-siden, og da ser alle en oppsum
    Bruk *publishable key* (`sb_publishable_…`), eller *anon key* hvis prosjektet ditt bare har den.
    Ikke bruk `secret`- eller `service_role`-nøkkelen.
 2. Lim inn URL og nøkkel i `config.js` (`supabaseUrl` og `supabaseKey`).
-3. Skriv inn dine egne spørsmål i `config.js`. Legg gjerne deltakerne inn i `participants`,
-   så viser siden hvem dere venter på.
-4. Poeng er valgfritt. Gi hvert spørsmål `points` (maks poeng), eventuelt `bonus`, og en kort
-   `scoring`-tekst som forklarer beregningen. Generelle regler står i `rules`. Siden summerer
-   maks poeng og viser alt i en «Poeng og regler»-boks øverst. Selve poengutregningen gjør
-   dere når året er omme, for eksempel i den eksporterte CSV-fila.
+3. Skriv inn spørsmålene i `config.js` under `sections`. Spørsmålene er ordnet i deler, og en del
+   kan ha temaer. Typene er `yesno`, `choice`, `text`, `longtext`, `number` og `multitext`.
+   `help` er en forklaring under spørsmålet, og `points` er hvor mange poeng det gir.
+   Kommentarene øverst i `sections` forklarer alle feltene.
+4. Introduksjonen, datoene og reglene står i `intro`. I teksten blir `{spm:ID}` byttet ut med
+   riktig spørsmålsnummer. `deadline` er svarfristen. Etter den viser siden ikke lenger skjemaet.
+   Fristen håndheves bare i nettleseren, ikke i databasen. Siden summerer maks poeng, men selve
+   poengutregningen gjør dere når året er omme, for eksempel i den eksporterte CSV-fila.
 
 ### 3. Test lokalt (valgfritt)
 ```

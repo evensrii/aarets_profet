@@ -42,11 +42,45 @@ window.Quiz = (function () {
     return node;
   }
 
+  // ---- spørsmål: flat liste med nummer, del og tema ----
+  const questions = [];
+  if (C.sections) {
+    for (const section of C.sections) {
+      const blocks = [];
+      if (section.questions) blocks.push({ title: null, questions: section.questions });
+      for (const t of section.topics || []) blocks.push(t);
+      for (const block of blocks) {
+        for (const q of block.questions) {
+          questions.push(Object.assign(q, { section, topic: block.title }));
+        }
+      }
+    }
+  } else {
+    questions.push(...(C.questions || []));
+  }
+  questions.forEach((q, i) => {
+    q.num = i + 1;
+    if (q.type === "yesno") q.options = ["Ja", "Nei"];
+  });
+  const byId = new Map(questions.map((q) => [q.id, q]));
+
+  // Bytter {spm:ID} med «spørsmål N»
+  function fillRefs(text) {
+    return String(text).replace(/\{spm:([\w-]+)\}/g, (m, id) =>
+      byId.has(id) ? `spørsmål ${byId.get(id).num}` : m);
+  }
+
   function formatAnswer(q, v) {
+    if (Array.isArray(v)) {
+      const items = v.filter((x) => x != null && String(x).trim() !== "");
+      return items.length ? items.join(", ") : "—";
+    }
     if (v == null || v === "") return "—";
     if (q.type === "number") {
       const n = Number(v);
-      const txt = Number.isFinite(n) ? n.toLocaleString("nb-NO") : String(v);
+      const txt = Number.isFinite(n)
+        ? n.toLocaleString("nb-NO", { minimumFractionDigits: q.decimals || 0, maximumFractionDigits: Math.max(q.decimals || 0, 2) })
+        : String(v);
       return q.unit ? `${txt} ${q.unit}` : txt;
     }
     return String(v);
@@ -54,38 +88,100 @@ window.Quiz = (function () {
 
   // ---- poeng ----
   function pointsText(q) {
+    if (q.pointsLabel) return q.pointsLabel;
     if (!q.points) return null;
     return `${q.points} poeng` + (q.bonus ? ` + ${q.bonus} bonus` : "");
   }
 
   function maxPoints() {
-    return C.questions.reduce((sum, q) => sum + (q.points || 0) + (q.bonus || 0), 0);
+    return questions.reduce((sum, q) => sum + (q.points || 0) + (q.bonus || 0), 0);
   }
 
   // Overskrift for et spørsmål: nummer, tekst og poengmerke
-  function questionHeading(q, i, extra) {
+  function questionHeading(q, extra) {
     const pts = pointsText(q);
     return [
       el("span", { class: "qtext" },
-        el("span", { class: "qnum" }, String(i + 1)),
+        el("span", { class: "qnum" }, String(q.num)),
         el("span", {}, q.text, extra || null)),
       pts ? el("span", { class: "points" }, pts) : null,
     ];
   }
 
-  function scoringNote(q) {
-    return q.scoring ? el("p", { class: "scoring" }, q.scoring) : null;
+  // Forklaring og poengberegning under spørsmålet
+  function questionNotes(q) {
+    return [
+      q.help ? el("p", { class: "help" }, q.help) : null,
+      q.scoring ? el("p", { class: "scoring" }, q.scoring) : null,
+    ];
   }
 
-  function rulesCard() {
-    const rules = C.rules || [];
+  // Lager overskrifter for deler og temaer, og kaller render(q) for hvert spørsmål
+  function grouped(render) {
+    const out = [];
+    let section = null, topic = null;
+    for (const q of questions) {
+      if (q.section && q.section !== section) {
+        section = q.section;
+        topic = null;
+        const [kicker, ...rest] = String(section.title).split(":");
+        const hasKicker = rest.length > 0;
+        out.push(el("div", { class: "section-head" },
+          hasKicker ? el("p", { class: "section-kicker" }, kicker.trim()) : null,
+          el("h2", {}, hasKicker ? rest.join(":").trim() : section.title),
+          section.intro ? el("p", { class: "section-intro" }, fillRefs(section.intro)) : null));
+      }
+      if (q.topic && q.topic !== topic) {
+        topic = q.topic;
+        out.push(el("h3", { class: "topic-head" }, topic));
+      }
+      out.push(render(q));
+    }
+    return out;
+  }
+
+  // ---- frist ----
+  function deadlinePassed() {
+    return !!C.deadline && Date.now() > Date.parse(C.deadline);
+  }
+
+  function countdown(iso) {
+    const ms = Date.parse(iso) - Date.now();
+    if (!Number.isFinite(ms)) return null;
+    if (ms <= 0) return "Fristen har gått ut";
+    const days = Math.floor(ms / 86400000);
+    if (days >= 2) return `Om ${days} dager`;
+    const hours = Math.floor(ms / 3600000);
+    if (hours >= 1) return `Om ${hours} ${hours === 1 ? "time" : "timer"}`;
+    return "Under én time igjen!";
+  }
+
+  // ---- introduksjon ----
+  function introBlock() {
+    const intro = C.intro;
+    if (!intro || typeof intro === "string") return null;
     const max = maxPoints();
-    if (!rules.length && !max) return null;
-    return el("section", { class: "rules" },
-      el("div", { class: "rules-head" },
-        el("span", { class: "rules-title" }, "Regler"),
-        max ? el("span", { class: "rules-max" }, `Maks ${max} poeng`) : null),
-      rules.length ? el("ul", { class: "rules-list" }, rules.map((r) => el("li", {}, r))) : null);
+    return el("div", { class: "intro-block" },
+      (intro.dates || []).length
+        ? el("div", { class: "dates" }, intro.dates.map((d, i) => {
+            const left = d.countdownTo ? countdown(d.countdownTo) : null;
+            return el("div", { class: "date-tile" + (i === 0 ? " primary" : "") },
+              el("span", { class: "date-label" }, d.label),
+              el("span", { class: "date-value" }, d.value),
+              d.detail ? el("span", { class: "date-detail" }, d.detail) : null,
+              left ? el("span", { class: "date-countdown" }, left) : null);
+          }))
+        : null,
+      el("section", { class: "card about" },
+        (intro.paragraphs || []).map((p) => el("p", {}, fillRefs(p))),
+        (intro.rules || []).length
+          ? [
+              el("div", { class: "rules-head" },
+                el("span", { class: "rules-title" }, "Regler"),
+                max ? el("span", { class: "rules-max" }, `Maks ${max} poeng`) : null),
+              el("ul", { class: "rules-list" }, intro.rules.map((r) => el("li", {}, fillRefs(r)))),
+            ]
+          : null));
   }
 
   function missing(names) {
@@ -100,7 +196,8 @@ window.Quiz = (function () {
   }
 
   return {
-    C, configured, rpc, el, formatAnswer, missing, notConfiguredNotice,
-    pointsText, maxPoints, questionHeading, scoringNote, rulesCard,
+    C, questions, configured, rpc, el, formatAnswer, missing, notConfiguredNotice,
+    pointsText, maxPoints, questionHeading, questionNotes, grouped, fillRefs,
+    deadlinePassed, introBlock,
   };
 })();

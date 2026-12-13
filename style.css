@@ -96,15 +96,50 @@ div.error { margin: 12px 0; }
 }
 .pill.ok { color: var(--ok); border-color: currentColor; }
 
-/* ---------- regler ---------- */
-.rules {
-  margin: 6px 0 18px;
-  padding: 18px 22px;
-  background: var(--accent-soft);
+/* ---------- introduksjon ---------- */
+.intro-block { margin: 4px 0 10px; }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .dates { grid-template-columns: 1fr; } }
+.date-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px 22px;
   border-radius: var(--radius);
-  font-size: 0.92rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px -8px rgba(16, 24, 40, 0.08);
 }
-.rules-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.date-tile.primary {
+  background: linear-gradient(135deg, var(--accent) 0%, #5b8cff 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(47, 107, 255, 0.7);
+}
+.date-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.date-tile.primary .date-label { color: rgba(255, 255, 255, 0.85); }
+.date-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.date-detail { font-size: 1rem; font-weight: 500; }
+.date-countdown {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.about p { margin: 0 0 10px; }
+.about p:last-of-type { margin-bottom: 0; }
+.about .rules-head { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.rules-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
 .rules-title { font-size: 1rem; font-weight: 700; }
 .rules-max {
   padding: 3px 12px;
@@ -115,15 +150,36 @@ div.error { margin: 12px 0; }
   font-weight: 500;
   white-space: nowrap;
 }
-.rules-list { margin: 0; padding-left: 18px; }
-.rules-list li { margin-bottom: 4px; }
+.rules-list { margin: 0; padding-left: 18px; font-size: 0.95rem; }
+.rules-list li { margin-bottom: 6px; }
 .rules-list li::marker { color: var(--accent); }
+
+/* ---------- deler og temaer ---------- */
+.section-head { margin: 44px 0 6px; padding: 0 4px; }
+.section-kicker {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.section-head h2 { margin: 0; font-size: 1.8rem; letter-spacing: -0.02em; }
+.section-intro { margin: 8px 0 0; color: var(--muted); }
+.topic-head {
+  margin: 26px 4px 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 
 /* ---------- spørsmål ---------- */
 fieldset.question { border: 1px solid var(--line); min-width: 0; }
 legend { padding: 0; float: left; width: 100%; margin-bottom: 4px; }
 legend + * { clear: both; }
-legend, h3 { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+legend, .result-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
 
 .qtext { display: flex; gap: 12px; align-items: flex-start; font-size: 1.1rem; font-weight: 500; line-height: 1.4; }
 .qnum {
@@ -282,3 +338,21 @@ ul.answers .what { text-align: right; white-space: pre-wrap; overflow-wrap: anyw
 }
 .admin-list li:last-child { border-bottom: none; }
 .admin-list li .muted { margin-left: auto; }
+
+/* ---------- forklaringer og nye svartyper ---------- */
+.help { clear: both; margin: 2px 0 14px 40px; font-size: 0.88rem; color: var(--muted); }
+.help + .scoring { margin-top: -10px; }
+@media (max-width: 520px) { .help { margin-left: 0; } }
+fieldset.question > legend + input,
+fieldset.question > legend + .options,
+fieldset.question > legend + .number-row,
+fieldset.question > legend + .multi,
+fieldset.question > legend + textarea { margin-top: 12px; }
+.options.inline { flex-direction: row; }
+.options.inline .option { flex: 1; justify-content: center; }
+.multi { display: flex; flex-direction: column; gap: 8px; }
+.field small { margin-top: -4px; font-size: 0.85rem; }
+.result-head { margin-bottom: 4px; }
+.result .result-head + .bars,
+.result .result-head + ul.answers,
+.result .result-head + div { margin-top: 12px; }

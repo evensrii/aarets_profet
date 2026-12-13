@@ -9,67 +9,149 @@ window.QUIZ_CONFIG = {
   supabaseKey: "sb_publishable_yGDjoJF9UmYt8d_1jtVZqw_zeDEp20h",
 
   title: "Årets profet 2027",
-  intro:
-    "Spå hva som skjer i året som kommer! Svarene er hemmelige til alle har levert og de blir avslørt.",
+
+  // Etter dette tidspunktet viser siden ikke lenger skjemaet.
+  deadline: "2026-12-30T23:59:59+01:00",
 
   // Valgfritt: hvem som skal svare. Brukes til å vise hvem vi venter på.
-  // La listen stå tom ([]) hvis du ikke vil bruke den.
   participants: [],
 
-  // Generelle poengregler, vist øverst på siden. La listen stå tom ([]) for å skjule dem.
-  rules: [
-    "Poengene deles ut når året er omme, og den med flest poeng kåres til Årets profet.",
-    "Hvert spørsmål viser hvor mange poeng det gir, og hvordan de beregnes.",
-    "Tallspørsmål gir poeng etter hvor nær du er. Står flere like nær, får alle samme poeng.",
-    "Ved poenglikhet vinner den som var nærmest på renta.",
-  ],
+  // Introduksjonen øverst på siden.
+  // I tekstene blir {spm:ID} byttet ut med «spørsmål N», der N er nummeret til spørsmålet med den id-en.
+  intro: {
+    lead: "Her kommer en liten quiz om det kommende året. Hvem blir «Årets profet 2027»?",
+    paragraphs: [
+      "De inviterte er alle medlemmene i «Sosialtråden, versjon Larvik», og min bror, Ole. Man kan svare selv eller parvis.",
+      "Ingen får se hverandres svar før svarfristen har gått ut.",
+    ],
+    dates: [
+      { label: "Svarfrist", value: "30. desember 2026", detail: "kl. 23.59", countdownTo: "2026-12-30T23:59:59+01:00" },
+      { label: "Fasit gjøres opp", value: "30. desember 2027" },
+    ],
+    rules: [
+      "Alle spørsmål gjelder for 2027 hvis ikke annet er spesifisert.",
+      "Den med flest poeng kåres til «Årets profet 2027» og vinner en liten premie.",
+      "Ved poenglikhet vinner den som var nærmest på {spm:rente_nivaa} (styringsrenten).",
+      "Even er eneveldig dommer, på tross av at han deltar selv.",
+      "På spørsmålene som gjelder gjengen selv, er det ikke lov å svare seg selv, egen partner eller noen man allerede vet at det gjelder.",
+    ],
+  },
 
-  // Spørsmålene.
+  // Spørsmålene, ordnet i deler og temaer.
   //  id:       unik og fast nøkkel. Ikke endre den etter at folk har begynt å svare.
-  //  type:     "text" (kort tekst), "longtext" (lang tekst), "number" eller "choice"
+  //  type:     "yesno" (Ja/Nei), "choice" (velg ett), "text", "longtext", "number" eller "multitext" (flere felt)
   //  options:  svaralternativer (kun for "choice")
-  //  unit:     enhet som vises etter tallet (valgfritt, kun for "number")
+  //  decimals: antall desimaler (kun for "number")
+  //  unit:     enhet som vises etter tallet (kun for "number")
+  //  count:    antall felt (kun for "multitext")
+  //  help:     forklaring som vises under spørsmålet
+  //  points:   maks poeng spørsmålet kan gi
+  //  pointsLabel: egen tekst på poengmerket, f.eks. "2 poeng per riktig"
   //  required: sett til false hvis spørsmålet kan hoppes over
-  //  points:   maks poeng spørsmålet kan gi (valgfritt)
-  //  scoring:  kort forklaring av hvordan poengene beregnes (valgfritt)
-  questions: [
+  sections: [
     {
-      id: "flytter", type: "text",
-      text: "Hvem i gjengen flytter først i 2027?",
-      points: 3, scoring: "3 poeng for riktig person.",
+      title: "Del 1: Verden",
+      topics: [
+        {
+          title: "Politikk og samfunn",
+          questions: [
+            { id: "trump", type: "yesno", points: 1, text: "Er Donald Trump USAs president 1. desember 2027?" },
+            { id: "putin", type: "yesno", points: 1, text: "Er Vladimir Putin president i Russland 1. desember 2027?" },
+            { id: "store", type: "yesno", points: 1, text: "Er Jonas Gahr Støre statsminister 1. desember 2027?" },
+            { id: "gulla_loken", type: "yesno", points: 1, text: "Blir Birgitte Gulla Løken valgt til ordfører i Larvik?" },
+            { id: "ukraina", type: "yesno", points: 1, text: "Blir det fred (vedvarende våpenhvile/fredsavtale) i Ukraina i løpet av 2027?" },
+            {
+              id: "superintelligens", type: "yesno", points: 1,
+              text: "Blir 2027 året vitenskapen enes om at vi har nådd superintelligens?",
+              help: "Superintelligens er kunstig intelligens som er klart smartere enn de flinkeste menneskene på nesten alle områder, fra forskning og strategi til kreativitet.",
+            },
+          ],
+        },
+        {
+          title: "Økonomi",
+          questions: [
+            { id: "rente_ned", type: "yesno", points: 1, text: "Kommer Norges Bank til å sette ned styringsrenten i løpet av 2027?" },
+            {
+              id: "rente_nivaa", type: "number", decimals: 1, unit: "%", points: 1,
+              text: "Hva er styringsrenten per 1. desember 2027?",
+              help: "Svar med én desimal, f.eks. 3,5.",
+            },
+            {
+              id: "strompris", type: "yesno", points: 1,
+              text: "Blir det i løpet av 2027 satt ny rekord for den høyeste strømprisen i én enkelt time i vårt prisområde?",
+              help: "Gjelder spotprisen i øre/kWh, uten nettleie og avgifter.",
+            },
+          ],
+        },
+        {
+          title: "Underholdning",
+          questions: [
+            { id: "aldersgrense", type: "yesno", points: 1, text: "Blir det vedtatt og innført en nedre aldersgrense for sosiale medier i Norge?" },
+            { id: "krigsfilmer", type: "yesno", points: 1, text: "Kommer det minst to nye, norske kinofilmer om andre verdenskrig?" },
+            { id: "gta6", type: "yesno", points: 1, text: "Kommer GTA 6 til PC i 2027?" },
+            { id: "eurovision", type: "yesno", points: 1, text: "Vinner Norge Eurovision Song Contest?" },
+            { id: "ki_vgl", type: "yesno", points: 1, text: "Når en sang laget kun av kunstig intelligens topp 10 på VG-lista?" },
+            { id: "artist", type: "text", points: 2, text: "Hvilken norsk artist får størst internasjonalt gjennombrudd i 2027?" },
+            {
+              id: "kinofilm", type: "choice", points: 1,
+              text: "Hvilken av disse filmene trekker flest kinobesøkende i premierehelgen?",
+              options: [
+                "Secret Wars",
+                "Spider-Man: Beyond the Spider-Verse",
+                "Minecraft 2",
+                "Man of Tomorrow (Superman)",
+                "The Lord of the Rings: The Hunt for Gollum",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Sport",
+          questions: [
+            { id: "norge_england", type: "choice", points: 1, text: "Hvordan går Norge – England på Ullevål 27. mars?", options: ["Seier", "Uavgjort", "Tap"] },
+            {
+              id: "em_kvalik", type: "yesno", points: 1,
+              text: "Kvalifiserer Norges herrelandslag seg direkte til EM 2028 gjennom kvaliken?",
+              help: "Kvalifisering gjennom playoff etter Nations League osv. gjelder ikke.",
+            },
+            { id: "premier_league", type: "text", points: 1, text: "Hvem vinner Premier League?" },
+          ],
+        },
+        {
+          title: "Annet",
+          questions: [
+            {
+              id: "dodsfall", type: "multitext", count: 3, points: 6, pointsLabel: "2 poeng per riktig",
+              text: "Gjett tre nasjonalt eller internasjonalt kjente personer som dør i løpet av 2027.",
+            },
+            { id: "time_poty", type: "text", points: 3, text: "Hvem kåres av Time Magazine til «Person of the Year» i 2027?" },
+          ],
+        },
+      ],
     },
     {
-      id: "barn", type: "text",
-      text: "Hvem i gjengen får (neste) barn først?",
-      points: 3, scoring: "3 poeng for riktig person.",
+      title: "Del 2: Vennegjengen",
+      intro: "Svar med et navn fra gjengen. Du kan ikke svare deg selv, egen partner eller noen du allerede vet at det gjelder.",
+      questions: [
+        { id: "gjeng_op", type: "text", points: 1, text: "Hvem får mest omtale i ØP?", help: "Ole gjelder ikke." },
+        { id: "gjeng_tv", type: "text", points: 1, text: "Hvem kommer først på TV?", help: "Ole gjelder ikke." },
+        { id: "gjeng_flytter", type: "text", points: 1, text: "Hvem kommer til å flytte?" },
+        { id: "gjeng_kjaeledyr", type: "text", points: 1, text: "Hvem skaffer seg (nytt) kjæledyr?", help: "Pinnedyr teller ikke." },
+        { id: "gjeng_jobb", type: "text", points: 1, text: "Hvem får ny jobb?" },
+        { id: "gjeng_reise", type: "text", points: 1, text: "Hvem reiser lengst vekk fra Norge?" },
+        { id: "gjeng_lop", type: "text", points: 1, text: "Hvem fullfører et løp på halvmaraton eller lenger?" },
+        { id: "gjeng_ki_jobb", type: "yesno", points: 1, text: "Mister noen i gjengen jobben på grunn av KI?" },
+      ],
     },
     {
-      id: "ferie", type: "choice",
-      text: "Hvor drar gjengen på tur sammen i 2027?",
-      options: ["Syden", "Storby i Europa", "Hytta", "Fjellet", "Ingen tur, vi klarer ikke å bli enige"],
-      points: 2, scoring: "2 poeng for riktig alternativ.",
-    },
-    {
-      id: "temp", type: "number", unit: "°C",
-      text: "Hva blir høyeste temperatur målt i Oslo i juli?",
-      points: 5, scoring: "5 poeng innenfor ±0,5 °C, 3 poeng innenfor ±1,5 °C, 1 poeng innenfor ±3 °C.",
-    },
-    {
-      id: "rente", type: "number", unit: "%",
-      text: "Hva er styringsrenta ved utgangen av 2027?",
-      points: 5, scoring: "Nærmest får 5 poeng, nest nærmest 3 og tredje nærmest 1. Helt riktig gir 2 bonuspoeng.",
-      bonus: 2,
-    },
-    {
-      id: "nyttaarsforsett", type: "choice",
-      text: "Hvor lenge holder ditt nyttårsforsett?",
-      options: ["Under én uke", "Ut januar", "Et halvt år", "Hele året"],
-      points: 2, scoring: "2 poeng hvis du treffer, og gjengen avgjør om du er ærlig.",
-    },
-    {
-      id: "overraskelse", type: "longtext",
-      text: "Årets store overraskelse blir …", required: false,
-      points: 3, scoring: "Gjengen stemmer: 3 poeng til den beste spådommen som slår til.",
+      title: "Del 3: Årets store overraskelse",
+      questions: [
+        {
+          id: "profeti", type: "longtext", points: 5,
+          text: "Årets profeti: Hva blir årets store overraskelse?",
+          help: "I samfunnet generelt, ikke i vennegjengen. Even avgjør hvem som kommer nærmest (om noen).",
+        },
+      ],
     },
   ],
 };

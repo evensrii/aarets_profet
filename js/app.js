@@ -13,9 +13,10 @@
 
   document.title = C.title;
   document.getElementById("title").textContent = C.title;
-  document.getElementById("intro").textContent = C.intro || "";
-  const rules = Quiz.rulesCard();
-  if (rules) document.getElementById("rules").replaceChildren(rules);
+  document.getElementById("intro").textContent =
+    typeof C.intro === "string" ? C.intro : (C.intro && C.intro.lead) || "";
+  const introBlock = Quiz.introBlock();
+  if (introBlock) document.getElementById("rules").replaceChildren(introBlock);
 
   // ---------------------------------------------------------------- status
   async function refresh() {
@@ -51,10 +52,14 @@
     }
 
     renderStatus(names);
-    const wanted = localStorage.getItem(SUBMITTED_KEY) && !showFormAnyway ? "done" : "form";
+    const wanted = localStorage.getItem(SUBMITTED_KEY) && !showFormAnyway ? "done"
+      : Quiz.deadlinePassed() ? "closed"
+      : "form";
     if (mode !== wanted) {
       mode = wanted;
-      wanted === "form" ? renderForm() : renderDone();
+      if (wanted === "form") renderForm();
+      else if (wanted === "done") renderDone();
+      else renderClosed();
     }
     startPolling();
   }
@@ -74,7 +79,7 @@
         el("p", {},
           el("strong", {}, names.length === 0 ? "Ingen har svart ennå" : names.length === 1 ? "1 har svart" : `${names.length} har svart`),
           missing.length || !(C.participants || []).length ? null : el("span", { class: "pill ok" }, "Alle har svart!"),
-          el("span", { class: "muted" }, " · Svarene vises når alle har levert og admin avslører dem.")),
+          el("span", { class: "muted" }, " · Alle svar vises etter svarfristen.")),
         names.length ? el("div", { class: "chips" }, names.map((n) => el("span", { class: "chip" }, n))) : null,
         missing.length ? el("p", { class: "muted small" }, "Venter på: " + missing.join(", ")) : null)
     );
@@ -93,42 +98,53 @@
 
     const nameInput = el("input", {
       type: "text", name: "name", maxlength: "40", autocomplete: "name",
-      required: true, list: "participants", placeholder: "Navnet ditt",
+      required: true, list: "participants", placeholder: "F.eks. Kari, eller Kari og Ole",
     });
     nameInput.value = draft.name || "";
 
-    const questionNodes = C.questions.map((q, i) => {
+    const questionNodes = Quiz.grouped((q) => {
       const required = q.required !== false;
       const name = "q_" + q.id;
       const saved = draftAnswers[q.id];
       let input;
-      if (q.type === "choice") {
-        input = el("div", { class: "options" }, q.options.map((opt) =>
+      if (q.type === "choice" || q.type === "yesno") {
+        input = el("div", { class: "options" + (q.type === "yesno" ? " inline" : "") }, q.options.map((opt) =>
           el("label", { class: "option" },
             el("input", { type: "radio", name, value: opt, required, checked: saved === opt }),
             el("span", {}, opt))));
       } else if (q.type === "longtext") {
-        input = el("textarea", { name, rows: "3", required, maxlength: "1000" });
+        input = el("textarea", { name, rows: "4", required, maxlength: "2000" });
         input.value = saved || "";
       } else if (q.type === "number") {
+        const step = q.decimals ? String(Math.pow(10, -q.decimals)) : "any";
         input = el("div", { class: "number-row" },
-          el("input", { type: "number", step: "any", name, required, inputmode: "decimal" }),
+          el("input", { type: "number", step, name, required, inputmode: "decimal" }),
           q.unit ? el("span", { class: "unit" }, q.unit) : null);
         if (saved != null) input.querySelector("input").value = saved;
+      } else if (q.type === "multitext") {
+        const list = Array.isArray(saved) ? saved : [];
+        input = el("div", { class: "multi" }, Array.from({ length: q.count || 3 }, (_, k) => {
+          const inp = el("input", { type: "text", name, required, maxlength: "200", placeholder: `${k + 1}.` });
+          inp.value = list[k] || "";
+          return inp;
+        }));
       } else {
         input = el("input", { type: "text", name, required, maxlength: "200" });
         input.value = saved || "";
       }
       return el("fieldset", { class: "card question" },
         el("legend", {},
-          Quiz.questionHeading(q, i, required ? null : el("span", { class: "optional" }, " (valgfritt)"))),
-        Quiz.scoringNote(q),
+          Quiz.questionHeading(q, required ? null : el("span", { class: "optional" }, " (valgfritt)"))),
+        Quiz.questionNotes(q),
         input);
     });
 
     const form = el("form", { id: "quiz-form", novalidate: false },
       el("div", { class: "card" },
-        el("label", { class: "field" }, el("span", {}, "Ditt navn"), nameInput),
+        el("label", { class: "field" },
+          el("span", {}, "Navn"),
+          el("small", { class: "muted" }, "Svarer dere parvis, skriv begge navnene."),
+          nameInput),
         el("datalist", { id: "participants" }, (C.participants || []).map((p) => el("option", { value: p })))),
       questionNodes,
       errorBox,
@@ -137,7 +153,12 @@
     function collect() {
       const fd = new FormData(form);
       const answers = {};
-      for (const q of C.questions) {
+      for (const q of Quiz.questions) {
+        if (q.type === "multitext") {
+          const list = fd.getAll("q_" + q.id).map((x) => String(x).trim());
+          if (list.some((x) => x !== "")) answers[q.id] = list;
+          continue;
+        }
         let v = fd.get("q_" + q.id);
         if (v == null) continue;
         v = String(v).trim();
@@ -182,9 +203,16 @@
     main.replaceChildren(
       el("div", { class: "card done" },
         el("h2", {}, `Takk, ${name}! 🔮`),
-        el("p", {}, "Svarene dine er levert. Denne siden oppdaterer seg selv, og viser alles svar så snart de blir avslørt."),
-        el("button", { class: "link", onclick: () => { showFormAnyway = true; mode = null; refresh(); } },
+        el("p", {}, "Svarene dine er levert. Denne siden oppdaterer seg selv, og viser alles svar så snart de blir avslørt etter svarfristen."),
+        Quiz.deadlinePassed() ? null : el("button", { class: "link", onclick: () => { showFormAnyway = true; mode = null; refresh(); } },
           "Skal noen andre svare fra denne enheten?")));
+  }
+
+  function renderClosed() {
+    main.replaceChildren(
+      el("div", { class: "card done" },
+        el("h2", {}, "Svarfristen har gått ut"),
+        el("p", {}, "Det tas ikke imot flere svar. Svarene vises her så snart de blir avslørt.")));
   }
 
   // ---------------------------------------------------------------- resultater
@@ -215,14 +243,14 @@
   }
 
   function byQuestion(rows) {
-    return el("div", {}, C.questions.map((q, i) => {
+    return el("div", {}, Quiz.grouped((q) => {
       let body;
-      if (q.type === "choice") body = choiceSummary(q, rows);
+      if (q.type === "choice" || q.type === "yesno") body = choiceSummary(q, rows);
       else if (q.type === "number") body = numberSummary(q, rows);
       else body = el("ul", { class: "answers" }, rows.map((r) =>
         el("li", {}, el("span", { class: "who" }, r.name), el("span", { class: "what" }, formatAnswer(q, r.answers[q.id])))));
       return el("section", { class: "card result" },
-        el("h3", {}, Quiz.questionHeading(q, i)), Quiz.scoringNote(q), body);
+        el("div", { class: "result-head" }, Quiz.questionHeading(q)), Quiz.questionNotes(q), body);
     }));
   }
 
@@ -272,7 +300,7 @@
     return el("div", { class: "people" }, rows.map((r) =>
       el("section", { class: "card person" },
         el("h3", {}, r.name),
-        el("ol", {}, C.questions.map((q) =>
+        el("ol", {}, Quiz.questions.map((q) =>
           el("li", {}, el("div", { class: "muted small" }, q.text), el("div", { class: "what" }, formatAnswer(q, r.answers[q.id]))))))));
   }
 
