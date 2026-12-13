@@ -96,7 +96,7 @@ window.QUIZ_CONFIG = {
               id: "kinofilm", type: "choice", points: 1,
               text: "Hvilken av disse filmene trekker flest kinobesøkende i premierehelgen?",
               options: [
-                "Secret Wars",
+                "Avengers: Secret Wars",
                 "Spider-Man: Beyond the Spider-Verse",
                 "Minecraft 2",
                 "Man of Tomorrow (Superman)",
