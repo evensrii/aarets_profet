@@ -184,9 +184,44 @@ window.Quiz = (function () {
           : null));
   }
 
+  // Et levert navn kan være én person eller et par: «Ida og Lars», «Ida & Lars», «Ida, Lars»
+  const norm = (s) => String(s).trim().toLowerCase().replace(/\s+/g, " ").replace(/\.$/, "");
+  function answeredSet(names) {
+    const have = new Set();
+    for (const n of names || []) {
+      have.add(norm(n));
+      for (const part of String(n).split(/\s+og\s+|\s*[&+,\/]\s*/i)) {
+        if (part.trim()) have.add(norm(part));
+      }
+    }
+    return have;
+  }
+
+  function hasAnswered(participant, names) {
+    return answeredSet(names).has(norm(participant));
+  }
+
   function missing(names) {
-    const have = new Set((names || []).map((n) => n.trim().toLowerCase()));
-    return (C.participants || []).filter((p) => !have.has(p.trim().toLowerCase()));
+    const have = answeredSet(names);
+    return (C.participants || []).filter((p) => !have.has(norm(p)));
+  }
+
+  // Boks med alle inviterte, der de som har svart er markert
+  function invitedBox(names) {
+    const list = C.participants || [];
+    if (!list.length) return null;
+    const have = answeredSet(names);
+    const done = list.filter((p) => have.has(norm(p))).length;
+    return el("section", { class: "card invited" },
+      el("div", { class: "invited-head" },
+        el("span", { class: "invited-title" }, `Inviterte (${list.length})`),
+        el("span", { class: "invited-count" }, done === list.length ? "Alle har svart!" : `${done} av ${list.length} har svart`)),
+      el("div", { class: "progress" }, el("div", { class: "progress-fill", style: `width:${(done / list.length) * 100}%` })),
+      el("ul", { class: "invited-list" }, list.map((p) => {
+        const ok = have.has(norm(p));
+        return el("li", { class: "person-chip" + (ok ? " answered" : ""), title: ok ? "Har svart" : "Har ikke svart ennå" },
+          el("span", { class: "dot" }, ok ? "✓" : ""), p);
+      })));
   }
 
   function notConfiguredNotice() {
@@ -196,7 +231,7 @@ window.Quiz = (function () {
   }
 
   return {
-    C, questions, configured, rpc, el, formatAnswer, missing, notConfiguredNotice,
+    C, questions, configured, rpc, el, formatAnswer, missing, hasAnswered, invitedBox, notConfiguredNotice,
     pointsText, maxPoints, questionHeading, questionNotes, grouped, fillRefs,
     deadlinePassed, introBlock,
   };

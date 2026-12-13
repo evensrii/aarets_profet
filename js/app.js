@@ -73,15 +73,20 @@
   }
 
   function renderStatus(names) {
-    const missing = Quiz.missing(names);
+    const invited = Quiz.invitedBox(names);
+    // Leverte navn som ikke står på invitasjonslisten (f.eks. skrevet litt annerledes)
+    const others = names.filter((n) =>
+      !(C.participants || []).some((p) => Quiz.hasAnswered(p, [n])));
     statusBox.replaceChildren(
+      invited,
       el("div", { class: "status-bar" },
-        el("p", {},
+        invited ? null : el("p", {},
           el("strong", {}, names.length === 0 ? "Ingen har svart ennå" : names.length === 1 ? "1 har svart" : `${names.length} har svart`),
-          missing.length || !(C.participants || []).length ? null : el("span", { class: "pill ok" }, "Alle har svart!"),
           el("span", { class: "muted" }, " · Alle svar vises etter svarfristen.")),
-        names.length ? el("div", { class: "chips" }, names.map((n) => el("span", { class: "chip" }, n))) : null,
-        missing.length ? el("p", { class: "muted small" }, "Venter på: " + missing.join(", ")) : null)
+        invited
+          ? (others.length ? el("p", { class: "muted small" }, "Har også svart: " + others.join(", ")) : null)
+          : (names.length ? el("div", { class: "chips" }, names.map((n) => el("span", { class: "chip" }, n))) : null),
+        invited ? el("p", { class: "muted small" }, "Alle svar vises etter svarfristen.") : null)
     );
   }
 
@@ -98,7 +103,7 @@
 
     const nameInput = el("input", {
       type: "text", name: "name", maxlength: "40", autocomplete: "name",
-      required: true, list: "participants", placeholder: "F.eks. Kari, eller Kari og Ole",
+      required: true, list: "participants", placeholder: "Navnet ditt",
     });
     nameInput.value = draft.name || "";
 
@@ -143,7 +148,7 @@
       el("div", { class: "card" },
         el("label", { class: "field" },
           el("span", {}, "Navn"),
-          el("small", { class: "muted" }, "Svarer dere parvis, skriv begge navnene."),
+          el("small", { class: "muted" }, (C.participants || []).length ? "Skriv navnet slik det står i listen over. Svarer dere parvis, skriv begge, f.eks. «Ida og Lars»." : "Svarer dere parvis, skriv begge navnene."),
           nameInput),
         el("datalist", { id: "participants" }, (C.participants || []).map((p) => el("option", { value: p })))),
       questionNodes,

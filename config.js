@@ -14,7 +14,12 @@ window.QUIZ_CONFIG = {
   deadline: "2026-12-30T23:59:59+01:00",
 
   // Valgfritt: hvem som skal svare. Brukes til å vise hvem vi venter på.
-  participants: [],
+  // Svarer to sammen (f.eks. «Ida og Lars»), regnes begge som ferdige.
+  participants: [
+    "Astrid", "Eirik", "Elin", "Eline", "Elise", "Even", "Gaute", "Helene", "Ida",
+    "Joakim", "Julie", "Kristin", "Kristine", "Lars", "Mari", "Martin", "Ola", "Ole",
+    "Solveig", "Sverre", "Thanh Ngan", "Thomas L", "Thomas S", "Thomas A", "Tina", "Tom Håkon",
+  ],
 
   // Introduksjonen øverst på siden.
   // I tekstene blir {spm:ID} byttet ut med «spørsmål N», der N er nummeret til spørsmålet med den id-en.

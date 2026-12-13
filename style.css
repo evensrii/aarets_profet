@@ -356,3 +356,36 @@ fieldset.question > legend + textarea { margin-top: 12px; }
 .result .result-head + .bars,
 .result .result-head + ul.answers,
 .result .result-head + div { margin-top: 12px; }
+
+/* ---------- inviterte ---------- */
+.invited-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.invited-title { font-weight: 700; }
+.invited-count { font-size: 0.88rem; font-weight: 500; color: var(--accent); }
+.progress { height: 6px; margin: 10px 0 16px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.4s; }
+.invited-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.person-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.person-chip .dot {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.person-chip.answered { background: var(--accent-soft); border-color: transparent; color: var(--text); font-weight: 500; }
+.person-chip.answered .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+.status-bar .small { margin: 4px 0 0; }
