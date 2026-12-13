@@ -27,7 +27,7 @@ window.QUIZ_CONFIG = {
     lead: "Her kommer en liten quiz om det kommende året. Hvem blir «Årets profet 2027»?",
     paragraphs: [
       "De inviterte er alle medlemmene i «Sosialtråden, versjon Larvik», og min bror, Ole. Man kan svare selv eller parvis.",
-      "Ingen får se hverandres svar før svarfristen har gått ut.",
+      "Ingen får se hverandres svar før svarfristen har gått ut. Da vil svarene være synlige for alle.",
     ],
     dates: [
       { label: "Svarfrist", value: "30. desember 2026", detail: "kl. 23.59", countdownTo: "2026-12-30T23:59:59+01:00" },
