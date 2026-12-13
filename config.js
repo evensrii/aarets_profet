@@ -31,7 +31,7 @@ window.QUIZ_CONFIG = {
     rules: [
       "Alle spørsmål gjelder for 2027 hvis ikke annet er spesifisert.",
       "Den med flest poeng kåres til «Årets profet 2027» og vinner en liten premie.",
-      "Ved poenglikhet vinner den som var nærmest på {spm:rente_nivaa} (styringsrenten).",
+      "Ved poenglikhet vinner den som var nærmest på {spm:temp_oslo} (høyeste temperatur i Oslo).",
       "Even er eneveldig dommer, på tross av at han deltar selv.",
       "På spørsmålene som gjelder gjengen selv, er det ikke lov å svare seg selv, egen partner eller noen man allerede vet at det gjelder.",
     ],
@@ -115,6 +115,18 @@ window.QUIZ_CONFIG = {
               help: "Kvalifisering gjennom playoff etter Nations League osv. gjelder ikke.",
             },
             { id: "premier_league", type: "text", points: 1, text: "Hvem vinner Premier League?" },
+          ],
+        },
+        {
+          title: "Vær og natur",
+          questions: [
+            { id: "varmerekord", type: "yesno", points: 1, text: "Blir det satt ny varmerekord i Norge?" },
+            {
+              id: "temp_oslo", type: "number", decimals: 1, unit: "°C", points: 2,
+              text: "Hva blir høyeste målte temperatur i Oslo?",
+              help: "Tiebreaker! Ved poengdeling i quizen vinner den som er nærmest her. Svar med én desimal, f.eks. 31,4.",
+              scoring: "2 poeng for helt riktig, 1 poeng til den/de som er nærmest.",
+            },
           ],
         },
         {
