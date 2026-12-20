@@ -109,9 +109,13 @@
   function burst() {
     const box = house.getBoundingClientRect();
     const wrapBox = wrap.getBoundingClientRect();
-    // et sted på himmelen rett over huset
-    const x = rand(box.width * 0.05, box.width * 0.95);
-    const y = box.top - wrapBox.top - rand(70, 260);
+    // raketten skytes opp fra taket, skrått mot venstre eller høyre
+    const launchX = rand(box.width * 0.3, box.width * 0.7);
+    const launchY = box.top - wrapBox.top + box.height * 0.25;
+    const height = rand(150, 330);
+    const tilt = (Math.random() < 0.5 ? -1 : 1) * rand(8, 32); // grader fra loddrett
+    const x = launchX + Math.tan((tilt * Math.PI) / 180) * height;
+    const y = launchY - height;
     const c1 = colors[Math.floor(Math.random() * colors.length)];
     const c2 = colors[Math.floor(Math.random() * colors.length)];
     const b = document.createElement("div");
@@ -121,7 +125,9 @@
     // raketten som går opp
     const rocket = document.createElement("i");
     rocket.className = "rocket";
-    rocket.style.setProperty("--rise", (box.top - wrapBox.top - y + 10).toFixed(0) + "px");
+    rocket.style.setProperty("--sx", (launchX - x).toFixed(0) + "px");
+    rocket.style.setProperty("--sy", (launchY - y).toFixed(0) + "px");
+    rocket.style.setProperty("--tilt", tilt.toFixed(1) + "deg");
     rocket.style.setProperty("--c", c1);
     b.append(rocket);
     // gnistene
