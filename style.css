@@ -536,3 +536,23 @@ fieldset.question { transition: opacity 0.2s; }
 #quiz-form > .actions + .actions { margin-top: 6px; }
 
 .about p.bold { font-weight: 700; color: var(--green-dark); }
+
+/* den andre datoen: grønn og litt kraftigere, men under svarfristen i rang */
+.date-tile:not(.primary) {
+  background:
+    linear-gradient(145deg, #e3f0e7 0%, #f6faf6 100%);
+  border: 1.5px solid rgba(27, 101, 69, 0.28);
+  box-shadow: 0 14px 28px -16px rgba(12, 53, 39, 0.45);
+}
+.date-tile:not(.primary) .date-value { color: var(--green-dark); }
+.date-tile:not(.primary) .date-detail { color: var(--green); }
+.date-tile:not(.primary)::after {
+  content: "★";
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0.55;
+}

@@ -33,7 +33,7 @@ window.QUIZ_CONFIG = {
     ],
     dates: [
       { label: "Svarfrist", value: "30. desember 2026", detail: "kl. 23.59", countdownTo: "2026-12-30T23:59:59+01:00" },
-      { label: "Fasit gjøres opp", value: "30. desember 2027" },
+      { label: "Fasit gjøres opp", value: "30. desember 2027", detail: "Årets profet kåres 🏆" },
     ],
     rules: [
       "Alle spørsmål gjelder for 2027 hvis ikke annet er spesifisert.",
