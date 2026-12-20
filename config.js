@@ -25,9 +25,11 @@ window.QUIZ_CONFIG = {
   // I tekstene blir {spm:ID} byttet ut med «spørsmål N», der N er nummeret til spørsmålet med den id-en.
   intro: {
     lead: "Her kommer en liten quiz om det kommende året. Hvem blir «Årets profet 2027»?",
+    // Et avsnitt kan være en tekst, eller { text: "...", bold: true } for fet skrift.
     paragraphs: [
-      "De inviterte er alle medlemmene i «Sosialtråden, versjon Larvik», og min bror, Ole. Man kan svare selv eller parvis.",
+      "De inviterte er alle medlemmene i «Sosialtråden, versjon Larvik», og min bror, Ole.",
       "Ingen får se hverandres svar før svarfristen har gått ut. Da vil svarene være synlige for alle.",
+      { text: "Man kan svare selv eller parvis.", bold: true },
     ],
     dates: [
       { label: "Svarfrist", value: "30. desember 2026", detail: "kl. 23.59", countdownTo: "2026-12-30T23:59:59+01:00" },
@@ -35,10 +37,10 @@ window.QUIZ_CONFIG = {
     ],
     rules: [
       "Alle spørsmål gjelder for 2027 hvis ikke annet er spesifisert.",
-      "Den med flest poeng kåres til «Årets profet 2027» og vinner en liten premie.",
-      "Ved poenglikhet vinner den som var nærmest på {spm:temp_oslo} (høyeste temperatur i Oslo).",
-      "Even er eneveldig dommer, på tross av at han deltar selv.",
+      "I disse autoritære tider har Even siste ord, selv om han deltar selv.",
       "På spørsmålene som gjelder gjengen selv, er det ikke lov å svare seg selv, egen partner eller noen man allerede vet at det gjelder.",
+      "Ved poenglikhet vinner den som var nærmest på {spm:temp_oslo} (høyeste temperatur i Oslo).",
+      "Den med flest poeng kåres til «Årets profet 2027» og vinner en liten premie.",
     ],
   },
 

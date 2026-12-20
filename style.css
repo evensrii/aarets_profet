@@ -534,3 +534,5 @@ fieldset.locked input, fieldset.locked textarea { background: #f3eee4; cursor: n
 fieldset.question { transition: opacity 0.2s; }
 @media (max-width: 520px) { .locked-note { margin-left: 0; } }
 #quiz-form > .actions + .actions { margin-top: 6px; }
+
+.about p.bold { font-weight: 700; color: var(--green-dark); }

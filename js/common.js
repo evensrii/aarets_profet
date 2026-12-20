@@ -177,7 +177,9 @@ window.Quiz = (function () {
           }))
         : null,
       el("section", { class: "card about" },
-        (intro.paragraphs || []).map((p) => el("p", {}, fillRefs(p))),
+        (intro.paragraphs || []).map((p) => typeof p === "string"
+          ? el("p", {}, fillRefs(p))
+          : el("p", { class: p.bold ? "bold" : null }, fillRefs(p.text))),
         (intro.rules || []).length
           ? [
               el("div", { class: "rules-head" },
