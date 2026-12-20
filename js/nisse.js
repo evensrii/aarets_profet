@@ -6,10 +6,19 @@
   <!-- tauet gjennom hendene -->
   <path d="M33 0 L33 14 Q31 40 29 70 L30 96" fill="none" stroke="#c9a25a" stroke-width="2.2" stroke-linecap="round"/>
   <!-- bein og støvler, sparker ut mot "veggen" -->
-  <path d="M28 66 L38 81" stroke="#b8232f" stroke-width="7" stroke-linecap="round"/>
-  <path d="M36 65 L49 74" stroke="#b8232f" stroke-width="7" stroke-linecap="round"/>
-  <ellipse cx="41" cy="84" rx="5.5" ry="3.6" fill="#1f2a24" transform="rotate(30 41 84)"/>
-  <ellipse cx="52" cy="76" rx="5.5" ry="3.6" fill="#1f2a24" transform="rotate(30 52 76)"/>
+  <g class="legs-kick">
+    <path d="M28 66 L38 81" stroke="#b8232f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M36 65 L49 74" stroke="#b8232f" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="41" cy="84" rx="5.5" ry="3.6" fill="#1f2a24" transform="rotate(30 41 84)"/>
+    <ellipse cx="52" cy="76" rx="5.5" ry="3.6" fill="#1f2a24" transform="rotate(30 52 76)"/>
+  </g>
+  <!-- bein rett ned, klar for pipa -->
+  <g class="legs-down">
+    <path d="M28 66 L28 85" stroke="#b8232f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M36 66 L36 85" stroke="#b8232f" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="27" cy="88" rx="4.6" ry="3.4" fill="#1f2a24"/>
+    <ellipse cx="37" cy="88" rx="4.6" ry="3.4" fill="#1f2a24"/>
+  </g>
   <!-- øvre arm opp til tauet -->
   <path d="M39 50 Q46 32 34 16" fill="none" stroke="#b8232f" stroke-width="6" stroke-linecap="round"/>
   <!-- kropp -->
@@ -37,17 +46,17 @@
   <circle cx="33.5" cy="15" r="4" fill="#1b6545"/>
 </svg>`;
 
-  // Huset. Pipa er på x 72–92, og toppen av pipa (åpningen) er på y = 10.
+  // Huset. Pipa er på x 68–96 (bred nok til nissen), og toppen av pipa (åpningen) er på y = 10.
   const HOUSE_W = 120, HOUSE_H = 110, CHIMNEY_X = 82, CHIMNEY_TOP = 10;
   const houseSvg = `
 <svg viewBox="0 0 ${HOUSE_W} ${HOUSE_H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <!-- snø på bakken -->
   <ellipse cx="60" cy="106" rx="62" ry="7" fill="#fff"/>
   <!-- pipe -->
-  <rect x="74" y="14" width="16" height="36" fill="#8c3a33"/>
-  <path d="M74 24 H90 M74 34 H90 M82 14 V24 M78 24 V34 M86 34 V44" stroke="#6e2b26" stroke-width="1"/>
-  <rect x="71" y="10" width="22" height="6" rx="1" fill="#5e231f"/>
-  <path d="M70 11 Q76 6 82 9 Q88 6 94 11 Z" fill="#fff"/>
+  <rect x="68" y="14" width="28" height="36" fill="#8c3a33"/>
+  <path d="M68 24 H96 M68 34 H96 M68 44 H96 M77 14 V24 M87 14 V24 M72 24 V34 M82 24 V34 M92 24 V34 M77 34 V44 M87 34 V44" stroke="#6e2b26" stroke-width="1"/>
+  <rect x="65" y="10" width="34" height="6" rx="1" fill="#5e231f"/>
+  <path d="M64 11 Q70 6 76 9 Q82 5 88 9 Q94 6 100 11 Z" fill="#fff"/>
   <!-- vegger (rødt hus med hvite hjørner) -->
   <rect x="16" y="54" width="88" height="50" fill="#a8282f"/>
   <rect x="16" y="54" width="4" height="50" fill="#f4efe6"/>
@@ -77,7 +86,7 @@
   wrap.setAttribute("aria-hidden", "true");
   wrap.innerHTML =
     `<div class="clip"><div class="swing"><div class="rope"></div><div class="santa">${svg}</div></div></div>` +
-    `<div class="house">${houseSvg}</div>`;
+    `<div class="house">${houseSvg}</div><div class="fireworks"></div>`;
   document.body.append(wrap);
   const clip = wrap.querySelector(".clip");
   const rope = wrap.querySelector(".rope");
@@ -87,10 +96,64 @@
   wrap.querySelectorAll(".win").forEach((w, i) => w.style.setProperty("--d", (0.35 + i * 0.3).toFixed(2) + "s"));
 
   let stopTimer = null;
+  let isHome = false;
+
+  // ---- fyrverkeri over huset når nissen er kommet hjem ----
+  const sky = wrap.querySelector(".fireworks");
+  const colors = ["#e0b450", "#ffd36b", "#b8232f", "#e2434f", "#1b6545", "#3aa36f", "#2f6bff", "#ff8a5c"];
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let fwTimers = [];
+
+  function burst() {
+    const box = house.getBoundingClientRect();
+    const wrapBox = wrap.getBoundingClientRect();
+    // et sted på himmelen rett over huset
+    const x = rand(box.width * 0.05, box.width * 0.95);
+    const y = box.top - wrapBox.top - rand(70, 260);
+    const c1 = colors[Math.floor(Math.random() * colors.length)];
+    const c2 = colors[Math.floor(Math.random() * colors.length)];
+    const b = document.createElement("div");
+    b.className = "burst";
+    b.style.left = x.toFixed(0) + "px";
+    b.style.top = y.toFixed(0) + "px";
+    // raketten som går opp
+    const rocket = document.createElement("i");
+    rocket.className = "rocket";
+    rocket.style.setProperty("--rise", (box.top - wrapBox.top - y + 10).toFixed(0) + "px");
+    rocket.style.setProperty("--c", c1);
+    b.append(rocket);
+    // gnistene
+    const n = Math.round(rand(14, 22));
+    const radius = rand(38, 70);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + rand(-0.12, 0.12);
+      const r = radius * rand(0.75, 1.1);
+      const spark = document.createElement("span");
+      spark.style.setProperty("--dx", (Math.cos(a) * r).toFixed(1) + "px");
+      spark.style.setProperty("--dy", (Math.sin(a) * r).toFixed(1) + "px");
+      spark.style.setProperty("--c", k % 3 === 0 ? c2 : c1);
+      b.append(spark);
+    }
+    sky.append(b);
+    setTimeout(() => b.remove(), 2400);
+  }
+
+  function startFireworks() {
+    if (calm.matches) return;
+    stopFireworks();
+    // et lite show på noen sekunder
+    const times = [500, 900, 1400, 1700, 2300, 2700, 3200, 3500, 4100, 4700];
+    fwTimers = times.map((t) => setTimeout(burst, t));
+  }
+  function stopFireworks() {
+    fwTimers.forEach(clearTimeout);
+    fwTimers = [];
+  }
 
   function update() {
     const small = window.innerWidth < 600;
-    const scale = small ? 0.6 : 1;
+    const scale = small ? 0.95 : 1.5;   // størrelsen på huset
     const w = small ? 44 : 64;          // nissens bredde
     const h = small ? 66 : 96;          // nissens høyde
     const houseW = HOUSE_W * scale;
@@ -105,15 +168,21 @@
     house.style.width = houseW + "px";
     house.style.height = houseH + "px";
 
-    // Klippeboksen slutter akkurat ved pipeåpningen, så nissen forsvinner ned i pipa
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    // Huset står nederst på siden: det kommer til syne først når man er helt nede
+    const remaining = Math.max(0, max - window.scrollY);
     const bottomGap = 10;
+    const hidden = houseH + bottomGap + 30;
+    const shift = Math.min(remaining, hidden);
+    house.style.transform = `translateY(${shift}px)`;
+    house.style.visibility = shift >= hidden ? "hidden" : "visible";
+
+    // Klippeboksen slutter ved pipeåpningen (der den er nå), så nissen forsvinner ned i pipa
     const chimneyTop = window.innerHeight - bottomGap - houseH + CHIMNEY_TOP * scale;
     clip.style.left = Math.round(CHIMNEY_X * scale - ropeX) + "px";
     clip.style.width = w + "px";
-    clip.style.height = Math.round(chimneyTop) + "px";
-
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    clip.style.height = Math.round(chimneyTop + Math.min(remaining, window.innerHeight)) + "px";
     const start = 24;
     const end = chimneyTop + 4;         // helt nede i pipa
     const y = Math.round(start + progress * (end - start));
@@ -124,7 +193,12 @@
 
     // Nær pipa slutter han å svinge, så han treffer åpningen
     wrap.classList.toggle("near", y > chimneyTop - h * 1.6);
-    wrap.classList.toggle("home", progress > 0.99);
+    // Hjemme når nissen er helt nede i pipa
+    const home = remaining <= 2;
+    wrap.classList.toggle("home", home);
+    if (home && !isHome) startFireworks();
+    if (!home && isHome) stopFireworks();
+    isHome = home;
   }
 
   function onScroll() {

@@ -41,7 +41,7 @@ body {
 }
 
 main, .wrap { max-width: 700px; margin: 0 auto; padding: 0 18px; }
-main { padding-bottom: 90px; }
+main { padding-bottom: 200px; /* plass til huset nederst */ }
 
 /* ---------- toppseksjon med snø ---------- */
 header {
@@ -626,3 +626,47 @@ fieldset.question { transition: opacity 0.2s; }
   .rappel .rope, .rappel .santa, .rappel .win { transition: none; }
 }
 @media print { .rappel { display: none; } }
+
+/* nissen strekker beina rett ned når han nærmer seg pipa */
+.rappel .legs-down { display: none; }
+.rappel.near .legs-kick { display: none; }
+.rappel.near .legs-down { display: inline; }
+.rappel.near .santa svg { animation: none !important; }
+.rappel .house { will-change: transform; }
+
+/* fyrverkeri over huset */
+.rappel .fireworks { position: absolute; inset: 0; overflow: visible; }
+.rappel .burst { position: absolute; width: 0; height: 0; }
+.rappel .rocket {
+  position: absolute;
+  left: -1.5px;
+  top: 0;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(var(--c), transparent);
+  opacity: 0;
+  animation: fw-rise 0.55s ease-out forwards;
+}
+.rappel .burst span {
+  position: absolute;
+  left: -2.5px;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 6px 1px var(--c);
+  opacity: 0;
+  animation: fw-spark 1.5s cubic-bezier(0.12, 0.75, 0.35, 1) 0.5s forwards;
+}
+@keyframes fw-rise {
+  0%   { transform: translateY(var(--rise)); opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+@keyframes fw-spark {
+  0%   { transform: translate(0, 0) scale(1.2); opacity: 1; }
+  60%  { transform: translate(calc(var(--dx) * 0.92), calc(var(--dy) * 0.92 + 6px)) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 22px)) scale(0.3); opacity: 0; }
+}
