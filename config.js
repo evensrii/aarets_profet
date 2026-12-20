@@ -162,8 +162,8 @@ window.QUIZ_CONFIG = {
       title: "Del 2: Vennegjengen",
       intro: "Svar med et navn fra gjengen. Du kan ikke svare deg selv, egen partner eller noen du allerede vet at det gjelder.",
       questions: [
-        { id: "gjeng_op", type: "text", points: 1, text: "Hvem får mest omtale i ØP?", help: "Ole gjelder ikke." },
-        { id: "gjeng_tv", type: "text", points: 1, text: "Hvem kommer først på TV?", help: "Ole gjelder ikke." },
+        { id: "gjeng_op", type: "text", points: 1, text: "Hvem får mest omtale i ØP?", help: "Lokalkjendisen Ole gjelder ikke." },
+        { id: "gjeng_tv", type: "text", points: 1, text: "Hvem kommer først på TV?", help: "Lokalkjendisen Ole gjelder ikke." },
         { id: "gjeng_flytter", type: "text", points: 1, text: "Hvem kommer til å flytte?" },
         { id: "gjeng_kjaeledyr", type: "text", points: 1, text: "Hvem skaffer seg (nytt) kjæledyr?", help: "Pinnedyr teller ikke." },
         { id: "gjeng_jobb", type: "text", points: 1, text: "Hvem får ny jobb?" },
