@@ -89,6 +89,7 @@
     `<div class="house">${houseSvg}</div><div class="fireworks"></div>`;
   document.body.append(wrap);
   const clip = wrap.querySelector(".clip");
+  const swing = wrap.querySelector(".swing");
   const rope = wrap.querySelector(".rope");
   const santa = wrap.querySelector(".santa");
   const house = wrap.querySelector(".house");
@@ -180,8 +181,13 @@
 
     // Klippeboksen slutter ved pipeåpningen (der den er nå), så nissen forsvinner ned i pipa
     const chimneyTop = window.innerHeight - bottomGap - houseH + CHIMNEY_TOP * scale;
-    clip.style.left = Math.round(CHIMNEY_X * scale - ropeX) + "px";
-    clip.style.width = w + "px";
+    // Klippeboksen er mye bredere enn nissen, så bare bunnen (pipeåpningen) klipper.
+    // Ellers blir lue og støvler kuttet av når han svinger og sparker.
+    const pad = 70;
+    clip.style.left = Math.round(CHIMNEY_X * scale - ropeX - pad) + "px";
+    clip.style.width = w + pad * 2 + "px";
+    swing.style.left = pad + "px";
+    swing.style.width = w + "px";
     clip.style.height = Math.round(chimneyTop + Math.min(remaining, window.innerHeight)) + "px";
     const start = 24;
     const end = chimneyTop + 4;         // helt nede i pipa

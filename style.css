@@ -569,7 +569,8 @@ fieldset.question { transition: opacity 0.2s; }
 .rappel .clip { position: absolute; top: 0; overflow: hidden; }
 .rappel .swing {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
   transform-origin: 51.6% 0;
   animation: rappel-sway 5s ease-in-out infinite;
 }
