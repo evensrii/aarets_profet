@@ -140,7 +140,7 @@ window.QUIZ_CONFIG = {
             { id: "varmerekord", type: "yesno", points: 1, text: "Blir det satt ny varmerekord i Norge?" },
             {
               id: "temp_oslo", type: "number", decimals: 1, unit: "°C", points: 2,
-              text: "Hva blir høyeste målte temperatur?",
+              text: "Hva blir høyeste målte temperatur i Oslo?",
               help: "Tiebreaker! Ved poengdeling i quizen vinner den som er nærmest her. Svar med én desimal, f.eks. 31,4.",
               scoring: "2 poeng for helt riktig, 1 poeng til den/de som er nærmest.",
             },
