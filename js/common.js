@@ -207,6 +207,39 @@ window.Quiz = (function () {
     return answeredSet(names).has(norm(participant));
   }
 
+  // ---- snøfall i toppen: hvert fnugg får tilfeldig form, størrelse, fart, svai og rotasjon ----
+  function letItSnow() {
+    const header = document.querySelector("header");
+    if (!header || header.querySelector(".snow")) return;
+    const layer = document.createElement("div");
+    layer.className = "snow";
+    layer.setAttribute("aria-hidden", "true");
+    const glyphs = ["❄", "❅", "❆", "✻", "✼", "❉"];
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const fall = header.offsetHeight + 80;
+    const count = Math.round(Math.min(55, Math.max(20, header.offsetWidth / 22)));
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement("span");
+      // \uFE0E ber om tekstvariant, så fnuggene ikke blir fargede emoji
+      s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)] + "\uFE0E";
+      const size = rand(8, 24);
+      const dur = rand(10, 24) * (24 / (size + 12)); // små fnugg faller saktere
+      s.style.left = rand(-2, 100) + "%";
+      s.style.fontSize = size.toFixed(1) + "px";
+      s.style.opacity = rand(0.35, 0.95).toFixed(2);
+      if (size < 12) s.style.filter = "blur(0.6px)";
+      s.style.setProperty("--dur", dur.toFixed(1) + "s");
+      s.style.setProperty("--delay", (-rand(0, dur)).toFixed(1) + "s");
+      s.style.setProperty("--fall", fall + "px");
+      s.style.setProperty("--sway", rand(-45, 45).toFixed(0) + "px");
+      s.style.setProperty("--spin", rand(-360, 360).toFixed(0) + "deg");
+      s.style.setProperty("--still", rand(0, fall - 120).toFixed(0) + "px");
+      layer.append(s);
+    }
+    header.prepend(layer);
+  }
+  letItSnow();
+
   function missing(names) {
     const have = answeredSet(names);
     return (C.participants || []).filter((p) => !have.has(norm(p)));
