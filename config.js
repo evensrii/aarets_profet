@@ -160,7 +160,8 @@ window.QUIZ_CONFIG = {
     },
     {
       title: "Del 2: Vennegjengen",
-      intro: "Svar med et navn fra gjengen. Du kan ikke svare deg selv, egen partner eller noen du allerede vet at det gjelder.",
+      intro: "Svar med et navn fra gjengen. Du kan ikke svare deg selv, egen partner eller noen du allerede vet at det gjelder. Et navn kreves, «Ingen» er ikke et gyldig svar.",
+      requireName: true, // tekstsvar som «Ingen», «Ikke noen» osv. avvises
       questions: [
         { id: "gjeng_op", type: "text", points: 1, text: "Hvem får mest omtale i ØP?", help: "Lokalkjendisen Ole gjelder ikke." },
         { id: "gjeng_tv", type: "text", points: 1, text: "Hvem kommer først på TV?", help: "Lokalkjendisen Ole gjelder ikke." },

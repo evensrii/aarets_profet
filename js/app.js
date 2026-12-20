@@ -107,6 +107,13 @@
     try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || {}; } catch { return {}; }
   }
 
+  // Svar som betyr «ingen» godtas ikke der det kreves et navn
+  function isNoName(value) {
+    const v = String(value).toLowerCase().replace(/[^\p{L} ]+/gu, " ").replace(/\s+/g, " ").trim();
+    if (!v) return String(value).trim() !== "";  // bare tegn som «-» eller «?»
+    return /^(ingen|ingenting|ikke noen|ikkje nokon|ikke nokon|ikkje noen|null|nei|niks|none|nobody|no one|noone|vet ikke|aner ikke|usikker|kanskje)( |$)/.test(v);
+  }
+
   function renderForm() {
     const draft = loadDraft();
     const draftAnswers = draft.answers || {};
@@ -148,6 +155,13 @@
       } else {
         input = el("input", { type: "text", name, required, maxlength: "200" });
         input.value = saved || "";
+        if (q.section && q.section.requireName) {
+          input.placeholder = "Et navn";
+          const check = () => input.setCustomValidity(isNoName(input.value)
+            ? "Skriv et navn. «Ingen» er ikke et gyldig svar." : "");
+          input.addEventListener("input", check);
+          check();
+        }
       }
       const dep = q.dependsOn && Quiz.questions.find((x) => x.id === q.dependsOn.id);
       return el("fieldset", { class: "card question", "data-qid": q.id },
