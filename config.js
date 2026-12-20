@@ -76,9 +76,9 @@ window.QUIZ_CONFIG = {
             },
             {
               id: "epstein_nordmenn", type: "multitext", count: 3, points: 3, pointsLabel: "1 poeng per riktig",
-              required: false,
+              required: false, dependsOn: { id: "epstein", value: "Ja" },
               text: "Hvis ja, hvilke nordmenn viser seg å være nevnt/bli involvert?",
-              help: "Skriv opptil tre navn. La feltene stå tomme hvis du svarte nei.",
+              help: "Skriv opptil tre navn.",
             },
           ],
         },

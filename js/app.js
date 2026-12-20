@@ -149,14 +149,27 @@
         input = el("input", { type: "text", name, required, maxlength: "200" });
         input.value = saved || "";
       }
-      return el("fieldset", { class: "card question" },
+      const dep = q.dependsOn && Quiz.questions.find((x) => x.id === q.dependsOn.id);
+      return el("fieldset", { class: "card question", "data-qid": q.id },
         el("legend", {},
           Quiz.questionHeading(q, required ? null : el("span", { class: "optional" }, " (valgfritt)"))),
         Quiz.questionNotes(q),
+        dep ? el("p", { class: "locked-note" },
+          `🔒 Besvares bare hvis du svarte «${q.dependsOn.value}» på spørsmål ${dep.num}.`) : null,
         input);
     });
 
-    const form = el("form", { id: "quiz-form", novalidate: false },
+    const resetBtn = el("button", {
+      type: "button", class: "link",
+      onclick: () => {
+        if (!confirm("Tømme alle svarene i skjemaet og begynne på nytt?")) return;
+        localStorage.removeItem(DRAFT_KEY);
+        renderForm();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      },
+    }, "Tøm skjemaet");
+
+    const form = el("form", { id: "quiz-form", novalidate: false, autocomplete: "off" },
       el("div", { class: "card" },
         el("label", { class: "field" },
           el("span", {}, "Navn"),
@@ -165,7 +178,26 @@
         el("datalist", { id: "participants" }, (C.participants || []).map((p) => el("option", { value: p })))),
       questionNodes,
       errorBox,
-      el("div", { class: "actions" }, submitBtn));
+      el("div", { class: "actions" }, submitBtn),
+      el("div", { class: "actions" }, resetBtn));
+
+    // Spørsmål som avhenger av et annet svar (dependsOn) låses og tømmes ellers
+    function applyDependencies() {
+      for (const q of Quiz.questions) {
+        if (!q.dependsOn) continue;
+        const box = form.querySelector(`fieldset[data-qid="${q.id}"]`);
+        const chosen = form.querySelector(`input[name="q_${q.dependsOn.id}"]:checked`);
+        const open = !!chosen && chosen.value === q.dependsOn.value;
+        box.disabled = !open;
+        box.classList.toggle("locked", !open);
+        if (!open) box.querySelectorAll("input, textarea").forEach((inp) => {
+          if (inp.type === "radio" || inp.type === "checkbox") inp.checked = false;
+          else inp.value = "";
+        });
+      }
+    }
+    applyDependencies();
+    form.addEventListener("change", applyDependencies);
 
     function collect() {
       const fd = new FormData(form);

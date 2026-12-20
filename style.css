@@ -520,3 +520,17 @@ ul.answers .what { text-align: right; white-space: pre-wrap; overflow-wrap: anyw
 .admin-list li .muted { margin-left: auto; }
 /* admin har ingen datobokser under toppen, så innholdet får vanlig avstand */
 body:not(:has(.intro-block)) main { margin-top: -50px; position: relative; z-index: 2; }
+
+/* ---------- låste spørsmål (dependsOn) ---------- */
+.locked-note { display: none; margin: 2px 0 12px 42px; font-size: 0.88rem; font-weight: 500; color: var(--muted); }
+fieldset.locked .locked-note { display: block; }
+fieldset.locked legend,
+fieldset.locked .help,
+fieldset.locked .multi,
+fieldset.locked .options,
+fieldset.locked input,
+fieldset.locked textarea { opacity: 0.45; }
+fieldset.locked input, fieldset.locked textarea { background: #f3eee4; cursor: not-allowed; }
+fieldset.question { transition: opacity 0.2s; }
+@media (max-width: 520px) { .locked-note { margin-left: 0; } }
+#quiz-form > .actions + .actions { margin-top: 6px; }
