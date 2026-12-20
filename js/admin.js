@@ -68,7 +68,7 @@
       },
     }, revealed ? "Skjul svarene igjen" : "Avslør svarene 🔮");
 
-    root.replaceChildren(
+    root.replaceChildren(...[
       el("div", { class: "card status" + (revealed ? " revealed" : "") },
         el("p", {}, el("strong", {}, "Status: "), statusText),
         deadline === undefined
@@ -109,7 +109,7 @@
           : el("p", { class: "muted" }, "Ingen har svart ennå.")),
       el("div", { class: "actions" },
         el("button", { class: "link", onclick: () => load() }, "Oppdater"),
-        el("button", { class: "link", onclick: () => { sessionStorage.removeItem(CODE_KEY); renderLogin(); } }, "Logg ut")));
+        el("button", { class: "link", onclick: () => { sessionStorage.removeItem(CODE_KEY); renderLogin(); } }, "Logg ut"))].filter(Boolean));
   }
 
   async function exportResults(format) {

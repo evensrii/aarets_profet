@@ -89,7 +89,7 @@
     // Leverte navn som ikke står på invitasjonslisten (f.eks. skrevet litt annerledes)
     const others = names.filter((n) =>
       !(C.participants || []).some((p) => Quiz.hasAnswered(p, [n])));
-    statusBox.replaceChildren(
+    statusBox.replaceChildren(...[
       invited,
       el("div", { class: "status-bar" },
         invited ? null : el("p", {},
@@ -99,7 +99,7 @@
           ? (others.length ? el("p", { class: "muted small" }, "Har også svart: " + others.join(", ")) : null)
           : (names.length ? el("div", { class: "chips" }, names.map((n) => el("span", { class: "chip" }, n))) : null),
         invited ? el("p", { class: "muted small" }, "Alle svar vises etter svarfristen.") : null)
-    );
+    ].filter(Boolean));
   }
 
   // ---------------------------------------------------------------- skjema
