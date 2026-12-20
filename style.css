@@ -557,3 +557,48 @@ fieldset.question { transition: opacity 0.2s; }
   color: var(--gold);
   opacity: 0.55;
 }
+
+/* ---------- nisse som firer seg ned (js/nisse.js) ---------- */
+.rappel {
+  position: fixed;
+  top: 0;
+  height: 100vh;
+  z-index: 40;
+  pointer-events: none;
+  transform-origin: 51.6% 0;
+  animation: rappel-sway 5s ease-in-out infinite;
+}
+.rappel .rope {
+  position: absolute;
+  top: 0;
+  left: 51.6%;
+  width: 2.2px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(180deg, #d8b56d 0 5px, #b48a3f 5px 9px);
+  border-radius: 2px;
+  transition: height 0.3s ease-out;
+}
+.rappel .santa {
+  position: absolute;
+  left: 0;
+  transition: top 0.3s ease-out;
+  filter: drop-shadow(0 4px 6px rgba(12, 53, 39, 0.3));
+}
+.rappel .santa svg { display: block; width: 100%; height: 100%; transform-origin: 52% 15%; }
+/* litt sprell i beina mens man scroller */
+.rappel.moving .santa svg { animation: rappel-kick 0.45s ease-in-out infinite alternate; }
+/* nede: vinker fornøyd */
+.rappel.landed .santa svg { animation: rappel-kick 1.2s ease-in-out infinite alternate; }
+@keyframes rappel-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50%      { transform: rotate(1.2deg); }
+}
+@keyframes rappel-kick {
+  from { transform: rotate(-7deg); }
+  to   { transform: rotate(5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rappel, .rappel .santa svg { animation: none !important; }
+  .rappel .rope, .rappel .santa { transition: none; }
+}
+@media print { .rappel { display: none; } }

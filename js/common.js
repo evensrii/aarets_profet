@@ -190,7 +190,7 @@ window.Quiz = (function () {
           : null));
   }
 
-  // Et levert navn kan være én person eller et par: «Ida og Lars», «Ida & Lars», «Ida, Lars»
+  // Et levert navn kan være én person eller et par: «Helene og Øyvind», «Helene & Øyvind», «Helene, Øyvind»
   const norm = (s) => String(s).trim().toLowerCase().replace(/\s+/g, " ").replace(/\.$/, "");
   function answeredSet(names) {
     const have = new Set();

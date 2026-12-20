@@ -173,7 +173,7 @@
       el("div", { class: "card" },
         el("label", { class: "field" },
           el("span", {}, "Navn"),
-          el("small", { class: "muted" }, (C.participants || []).length ? "Skriv navnet slik det står i listen over. Svarer dere parvis, skriv begge, f.eks. «Ida og Lars»." : "Svarer dere parvis, skriv begge navnene."),
+          el("small", { class: "muted" }, (C.participants || []).length ? "Skriv navnet slik det står i listen over. Svarer dere parvis, skriv begge, f.eks. «Helene og Øyvind»." : "Svarer dere parvis, skriv begge navnene."),
           nameInput),
         el("datalist", { id: "participants" }, (C.participants || []).map((p) => el("option", { value: p })))),
       questionNodes,
