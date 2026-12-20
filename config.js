@@ -70,6 +70,16 @@ window.QUIZ_CONFIG = {
               text: "Blir 2027 året vitenskapen enes om at vi har nådd superintelligens?",
               help: "Superintelligens er kunstig intelligens som er klart smartere enn de flinkeste menneskene på nesten alle områder, fra forskning og strategi til kreativitet.",
             },
+            {
+              id: "epstein", type: "yesno", points: 1,
+              text: "Kongressen overkjørte Trumps veto mot å frigi de resterende Epstein-filene, men han truer med å ta det til retten. Blir resten av Epstein-filene frigitt i 2027?",
+            },
+            {
+              id: "epstein_nordmenn", type: "multitext", count: 3, points: 3, pointsLabel: "1 poeng per riktig",
+              required: false,
+              text: "Hvis ja, hvilke nordmenn viser seg å være nevnt/bli involvert?",
+              help: "Skriv opptil tre navn. La feltene stå tomme hvis du svarte nei.",
+            },
           ],
         },
         {
@@ -94,7 +104,7 @@ window.QUIZ_CONFIG = {
             { id: "aldersgrense", type: "yesno", points: 1, text: "Blir det vedtatt og innført en nedre aldersgrense for sosiale medier i Norge?" },
             { id: "krigsfilmer", type: "yesno", points: 1, text: "Kommer det minst to nye, norske kinofilmer om andre verdenskrig?" },
             { id: "gta6", type: "yesno", points: 1, text: "Kommer GTA 6 til PC i 2027?" },
-            { id: "eurovision", type: "yesno", points: 1, text: "Vinner Norge Eurovision Song Contest?" },
+            { id: "eurovision_topp10", type: "yesno", points: 1, text: "Havner Norge blant topp 10 i Eurovision Song Contest?" },
             { id: "ki_vgl", type: "yesno", points: 1, text: "Når en sang laget kun av kunstig intelligens topp 10 på VG-lista?" },
             { id: "artist", type: "text", points: 2, text: "Nevn en norsk artist som får et stort internasjonalt gjennombrudd i 2027." },
             {
@@ -116,8 +126,8 @@ window.QUIZ_CONFIG = {
             { id: "norge_england", type: "choice", points: 1, text: "Hvordan går Norge – England på Ullevål 27. mars?", options: ["Seier", "Uavgjort", "Tap"] },
             {
               id: "em_kvalik", type: "yesno", points: 1,
-              text: "Kvalifiserer Norges herrelandslag seg direkte til EM 2028 gjennom kvaliken?",
-              help: "Kvalifisering gjennom playoff etter Nations League osv. gjelder ikke.",
+              text: "Kvalifiserer Norges herrelandslag seg direkte til EM 2028?",
+              help: "Ordinær kvalifisering. Kvalifisering gjennom playoff etter Nations League osv. gjelder ikke.",
             },
             { id: "premier_league", type: "text", points: 1, text: "Hvem vinner Premier League?" },
           ],
@@ -156,7 +166,7 @@ window.QUIZ_CONFIG = {
         { id: "gjeng_kjaeledyr", type: "text", points: 1, text: "Hvem skaffer seg (nytt) kjæledyr?", help: "Pinnedyr teller ikke." },
         { id: "gjeng_jobb", type: "text", points: 1, text: "Hvem får ny jobb?" },
         { id: "gjeng_reise", type: "text", points: 1, text: "Hvem reiser lengst vekk fra Norge?" },
-        { id: "gjeng_lop", type: "text", points: 1, text: "Hvem fullfører et løp på halvmaraton eller lenger?" },
+        { id: "gjeng_lop", type: "text", points: 1, text: "Hvem fullfører et løp med lengde på halvmaraton eller lenger?" },
         { id: "gjeng_ki_jobb", type: "yesno", points: 1, text: "Mister noen i gjengen jobben på grunn av KI?" },
       ],
     },
@@ -164,9 +174,10 @@ window.QUIZ_CONFIG = {
       title: "Del 3: Årets store overraskelse",
       questions: [
         {
-          id: "profeti", type: "longtext", points: 5,
+          id: "profeti", type: "longtext", points: 5, pointsLabel: "3–5 poeng",
           text: "Årets profeti: Hva blir årets store overraskelse?",
           help: "I samfunnet generelt, ikke i vennegjengen. Even avgjør hvem som kommer nærmest (om noen).",
+          scoring: "3–5 poeng, avhengig av hvor imponerende forslaget som slår til er.",
         },
       ],
     },

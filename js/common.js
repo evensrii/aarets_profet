@@ -117,25 +117,29 @@ window.Quiz = (function () {
   }
 
   // Lager overskrifter for deler og temaer, og kaller render(q) for hvert spørsmål
+  // Hver del blir en egen boks (<section class="quiz-section">) med spørsmålene inni.
   function grouped(render) {
     const out = [];
-    let section = null, topic = null;
+    let section = null, topic = null, box = out;
     for (const q of questions) {
       if (q.section && q.section !== section) {
         section = q.section;
         topic = null;
         const [kicker, ...rest] = String(section.title).split(":");
         const hasKicker = rest.length > 0;
-        out.push(el("div", { class: "section-head" },
-          hasKicker ? el("p", { class: "section-kicker" }, kicker.trim()) : null,
-          el("h2", {}, hasKicker ? rest.join(":").trim() : section.title),
-          section.intro ? el("p", { class: "section-intro" }, fillRefs(section.intro)) : null));
+        const container = el("section", { class: "quiz-section" },
+          el("div", { class: "section-head" },
+            hasKicker ? el("p", { class: "section-kicker" }, kicker.trim()) : null,
+            el("h2", {}, hasKicker ? rest.join(":").trim() : section.title),
+            section.intro ? el("p", { class: "section-intro" }, fillRefs(section.intro)) : null));
+        out.push(container);
+        box = { push: (n) => container.append(n) };
       }
       if (q.topic && q.topic !== topic) {
         topic = q.topic;
-        out.push(el("h3", { class: "topic-head" }, topic));
+        box.push(el("h3", { class: "topic-head" }, topic));
       }
-      out.push(render(q));
+      box.push(render(q));
     }
     return out;
   }

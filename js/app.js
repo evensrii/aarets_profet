@@ -219,7 +219,7 @@
     const name = localStorage.getItem(SUBMITTED_KEY);
     main.replaceChildren(
       el("div", { class: "card done" },
-        el("h2", {}, `Takk, ${name}! 🔮`),
+        el("h2", {}, `Takk, ${name}! 🎅`),
         el("p", {}, "Svarene dine er levert. Denne siden oppdaterer seg selv, og viser alles svar automatisk når svarfristen har gått ut."),
         Quiz.deadlinePassed() ? null : el("button", { class: "link", onclick: () => { showFormAnyway = true; mode = null; refresh(); } },
           "Skal noen andre svare fra denne enheten?")));
