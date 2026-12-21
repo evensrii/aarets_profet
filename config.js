@@ -24,7 +24,7 @@ window.QUIZ_CONFIG = {
   // Introduksjonen øverst på siden.
   // I tekstene blir {spm:ID} byttet ut med «spørsmål N», der N er nummeret til spørsmålet med den id-en.
   intro: {
-    lead: "Her kommer en liten quiz om det kommende året. Hvem blir «Årets profet 2027»?",
+    lead: "Her kommer en liten «quiz» om det kommende året. Hvem blir «Årets profet 2027»?",
     // Et avsnitt kan være en tekst, eller { text: "...", bold: true } for fet skrift.
     paragraphs: [
       "De inviterte er alle medlemmene i «Sosialtråden, versjon Larvik», og min bror, Ole.",
