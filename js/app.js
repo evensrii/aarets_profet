@@ -316,7 +316,8 @@
   // ---------------------------------------------------------------- resultater
   function renderResults(rows) {
     mode = "results";
-    document.querySelectorAll(".date-countdown").forEach((n) => n.remove());  // det grønne feltet under sier det samme
+    // Svarfristen er uinteressant når svarene vises: bare fasit-datoen står igjen (det grønne feltet sier at de er avslørt)
+    document.querySelectorAll(".date-tile.primary").forEach((n) => { n.parentNode.classList.add("single"); n.remove(); });
     statusBox.replaceChildren(
       el("div", { class: "card status revealed" },
         el("strong", {}, "Svarene er avslørt! "),
