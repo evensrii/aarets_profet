@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Nisselue -->
+  <path d="M12 28 C13 10 36 1 50 11 C54 14 56 18 57 23 L50 28 Z" fill="#c8232f"/>
+  <circle cx="56" cy="24" r="5.5" fill="#fff"/>
+  <!-- Ansikt -->
+  <circle cx="32" cy="36" r="15" fill="#f6c9a6"/>
+  <!-- Skjegg -->
+  <path d="M15 36 C15 52 24 61 32 61 C40 61 49 52 49 36 C46 44 40 46 36 44 C34 43 30 43 28 44 C24 46 18 44 15 36 Z" fill="#fff"/>
+  <!-- Bart -->
+  <path d="M32 42 C28 39 22 40 21 44 C25 46 29 45 32 43 C35 45 39 46 43 44 C42 40 36 39 32 42 Z" fill="#f2f2f2" stroke="#d9d9d9" stroke-width="0.8"/>
+  <!-- Øyne, kinn og nese -->
+  <circle cx="26" cy="34" r="2.2" fill="#2b2b2b"/>
+  <circle cx="38" cy="34" r="2.2" fill="#2b2b2b"/>
+  <circle cx="22.5" cy="38.5" r="2.6" fill="#f09a9a" opacity="0.8"/>
+  <circle cx="41.5" cy="38.5" r="2.6" fill="#f09a9a" opacity="0.8"/>
+  <circle cx="32" cy="38.5" r="3" fill="#e57373"/>
+  <!-- Pelskant på lua -->
+  <rect x="11" y="23" width="42" height="9" rx="4.5" fill="#fff"/>
+</svg>
