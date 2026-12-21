@@ -29,7 +29,7 @@ window.QUIZ_CONFIG = {
     paragraphs: [
       "De inviterte er alle medlemmene i «Sosialtråden, versjon Larvik», og min bror, Ole.",
       "Ingen får se hverandres svar før svarfristen har gått ut. Da vil svarene være synlige for alle.",
-      { text: "Man kan svare selv eller parvis.", bold: true },
+      { text: "Man kan svare selv eller parvis. Og husk, den som intet våger, intet vinner!", bold: true },
     ],
     dates: [
       { label: "Svarfrist", value: "30. desember 2026", detail: "kl. 23.59", countdownTo: "2026-12-30T23:59:59+01:00" },
@@ -78,7 +78,7 @@ window.QUIZ_CONFIG = {
               id: "epstein_nordmenn", type: "multitext", count: 3, points: 3, pointsLabel: "1 poeng per riktig",
               required: false, dependsOn: { id: "epstein", value: "Ja" },
               text: "Hvis ja, hvilke nordmenn viser seg å være nevnt/bli involvert?",
-              help: "Skriv opptil tre navn.",
+              help: "Skriv opptil tre navn. Det må være personer som ikke allerede er kjent for å være nevnt i eller involvert i saken.",
             },
             { id: "riksrett", type: "yesno", points: 1, text: "Blir Donald Trump stilt for riksrett i 2027?" },
             { id: "ukraina", type: "yesno", points: 1, text: "Blir det fred (vedvarende våpenhvile/fredsavtale) i Ukraina i løpet av 2027?" },
