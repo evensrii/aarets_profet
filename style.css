@@ -133,9 +133,8 @@ div.error { margin: 12px 0; }
 .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 520px) { .dates { grid-template-columns: 1fr; } }
 .dates.single { grid-template-columns: 1fr; }
-/* Når svarene er avslørt: grønn flis øverst i stedet for svarfristen */
-.date-tile.primary.revealed { background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%); text-align: center; align-items: center; box-shadow: 0 16px 30px -14px rgba(12, 53, 39, 0.6); }
-.date-tile.primary.revealed::before { display: none; }
+/* Når svarene er avslørt: den røde flisen sier det i stedet for å vise svarfristen */
+.date-tile.primary.revealed { text-align: center; align-items: center; }
 .date-tile.primary.revealed .date-detail { color: rgba(255, 255, 255, 0.85); font-weight: 400; }
 .date-tile {
   position: relative;
