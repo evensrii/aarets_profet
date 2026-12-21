@@ -63,11 +63,7 @@ window.QUIZ_CONFIG = {
           title: "Politikk og samfunn",
           questions: [
             { id: "trump", type: "yesno", points: 1, text: "Er Donald Trump USAs president 1. desember 2027?" },
-            { id: "riksrett", type: "yesno", points: 1, text: "Blir Donald Trump stilt for riksrett i 2027?" },
-            { id: "ukraina", type: "yesno", points: 1, text: "Blir det fred (vedvarende våpenhvile/fredsavtale) i Ukraina i løpet av 2027?" },
-            { id: "putin", type: "yesno", points: 1, text: "Er Vladimir Putin president i Russland 1. desember 2027?" },
             { id: "store", type: "yesno", points: 1, text: "Er Jonas Gahr Støre statsminister 1. desember 2027?" },
-            { id: "gulla_loken", type: "yesno", points: 1, text: "Blir Birgitte Gulla Løken valgt til ordfører i Larvik?" },
             {
               id: "superintelligens", type: "yesno", points: 1,
               text: "Blir 2027 året vitenskapen enes om at vi har nådd superintelligens?",
@@ -84,12 +80,16 @@ window.QUIZ_CONFIG = {
               text: "Hvis ja, hvilke nordmenn viser seg å være nevnt/bli involvert?",
               help: "Skriv opptil tre navn.",
             },
+            { id: "riksrett", type: "yesno", points: 1, text: "Blir Donald Trump stilt for riksrett i 2027?" },
+            { id: "ukraina", type: "yesno", points: 1, text: "Blir det fred (vedvarende våpenhvile/fredsavtale) i Ukraina i løpet av 2027?" },
+            { id: "putin", type: "yesno", points: 1, text: "Er Vladimir Putin president i Russland 1. desember 2027?" },
             { id: "taiwan", type: "yesno", points: 1, text: "Blir Taiwan invadert av Kina i 2027?" },
             {
               id: "cyberangrep", type: "yesno", points: 1,
               text: "Kommer det et cyberangrep mot Norge som får praktiske, merkbare konsekvenser for de fleste av oss?",
               help: "Kan være angrep på vann- og strømforsyning, matvareforsyning eller kommunale tjenester. Mer enn at BankID er nede noen timer.",
             },
+            { id: "gulla_loken", type: "yesno", points: 1, text: "Blir Birgitte Gulla Løken valgt til ordfører i Larvik i 2027?" },
           ],
         },
         {

@@ -705,3 +705,6 @@ fieldset.question { transition: opacity 0.2s; }
   60%  { transform: translate(calc(var(--dx) * 0.92), calc(var(--dy) * 0.92 + 6px)) scale(1); opacity: 1; }
   100% { transform: translate(var(--dx), calc(var(--dy) + 22px)) scale(0.3); opacity: 0; }
 }
+
+/* Ingen nedoverpil i navnefeltet (forslagene fra listen vises fortsatt mens man skriver) */
+input[list]::-webkit-calendar-picker-indicator { display: none !important; opacity: 0; }
