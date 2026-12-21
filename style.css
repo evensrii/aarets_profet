@@ -440,6 +440,39 @@ textarea { resize: vertical; }
 .options.inline .option { flex: 1; justify-content: center; }
 .options.inline .option:has(input[value="Nei"]:checked) { border-color: var(--red); background: var(--red-soft); color: var(--red); }
 .options.inline .option:has(input[value="Nei"]:checked) input { accent-color: var(--red); }
+/* Valg med filmplakater */
+.options.posters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+}
+.option.poster {
+  position: relative;
+  flex-direction: column; align-items: stretch; gap: 8px;
+  padding: 8px;
+  text-align: center;
+}
+.option.poster input { position: absolute; top: 14px; left: 14px; z-index: 1; width: 18px; height: 18px; }
+.option.poster .cover {
+  display: block;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--green-dark);
+  box-shadow: 0 2px 6px rgba(12, 53, 39, 0.18);
+}
+.option.poster .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.option.poster .cover.logo img { object-fit: contain; padding: 8px; box-sizing: border-box; }
+.option.poster .cover-title {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%; padding: 10px; box-sizing: border-box;
+  background: linear-gradient(160deg, var(--green) 0%, var(--green-dark) 100%);
+  color: #fff; font-weight: 700; font-size: 0.95rem; line-height: 1.25;
+}
+.option.poster .poster-name { font-size: 0.85rem; line-height: 1.25; }
+.option.poster:has(input:checked) .cover { outline: 3px solid var(--green); outline-offset: 2px; }
+.option.poster:hover { transform: translateY(-2px); }
+
 .multi { display: flex; flex-direction: column; gap: 8px; }
 
 /* ---------- knapper ---------- */

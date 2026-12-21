@@ -131,7 +131,23 @@
       const name = "q_" + q.id;
       const saved = draftAnswers[q.id];
       let input;
-      if (q.type === "choice" || q.type === "yesno") {
+      if (q.type === "choice" && q.posters) {
+        input = el("div", { class: "options posters" }, q.options.map((opt) => {
+          const cover = el("span", { class: "cover" });
+          const url = q.posters[opt];
+          const fallback = () => cover.replaceChildren(el("span", { class: "cover-title" }, opt));
+          if (url) {
+            const img = el("img", { src: url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+            img.addEventListener("error", fallback);
+            if (!/poster|teaser/i.test(url)) cover.classList.add("logo");
+            cover.append(img);
+          } else fallback();
+          return el("label", { class: "option poster" },
+            el("input", { type: "radio", name, value: opt, required, checked: saved === opt }),
+            cover,
+            el("span", { class: "poster-name" }, opt));
+        }));
+      } else if (q.type === "choice" || q.type === "yesno") {
         input = el("div", { class: "options" + (q.type === "yesno" ? " inline" : "") }, q.options.map((opt) =>
           el("label", { class: "option" },
             el("input", { type: "radio", name, value: opt, required, checked: saved === opt }),
