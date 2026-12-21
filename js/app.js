@@ -139,7 +139,7 @@
           if (url) {
             const img = el("img", { src: url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
             img.addEventListener("error", fallback);
-            if (!/poster|teaser/i.test(url)) cover.classList.add("logo");
+            if (/logo/i.test(url)) cover.classList.add("logo");
             cover.append(img);
           } else fallback();
           return el("label", { class: "option poster" },

@@ -123,7 +123,7 @@ window.QUIZ_CONFIG = {
               options: [
                 "Avengers: Secret Wars",
                 "Spider-Man: Beyond the Spider-Verse",
-                "Minecraft 2",
+                "A Minecraft Movie Squared",
                 "Man of Tomorrow (Superman)",
                 "The Lord of the Rings: The Hunt for Gollum",
               ],
@@ -131,7 +131,10 @@ window.QUIZ_CONFIG = {
               posters: {
                 "Avengers: Secret Wars": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Avengers_Secret_Wars_logo.jpg",
                 "Spider-Man: Beyond the Spider-Verse": "https://upload.wikimedia.org/wikipedia/en/0/0f/Spider-Man_Beyond_the_Spider-Verse_poster.jpg",
-                "Minecraft 2": "https://upload.wikimedia.org/wikipedia/en/c/c9/A_Minecraft_Movie_Squared_logo.jpeg",
+                "A Minecraft Movie Squared": "https://upload.wikimedia.org/wikipedia/en/c/c9/A_Minecraft_Movie_Squared_logo.jpeg",
+                // Ingen plakat ennå: Superman-skuespiller David Corenswet og Ringen (frie bilder fra Wikimedia Commons)
+                "Man of Tomorrow (Superman)": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/David_Corenswet_-_Mr_Irrelevant.jpg/500px-David_Corenswet_-_Mr_Irrelevant.jpg",
+                "The Lord of the Rings: The Hunt for Gollum": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/One_Ring_Blender_Render.png/500px-One_Ring_Blender_Render.png",
               },
             },
             {
