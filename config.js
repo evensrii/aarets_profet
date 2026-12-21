@@ -117,7 +117,6 @@ window.QUIZ_CONFIG = {
             { id: "gta6", type: "yesno", points: 1, text: "Kommer GTA 6 til PC i 2027?" },
             { id: "eurovision_topp10", type: "yesno", points: 1, text: "Havner Norge blant topp 10 i Eurovision Song Contest?" },
             { id: "ki_vgl", type: "yesno", points: 1, text: "Når en sang laget kun av kunstig intelligens topp 10 på VG-lista?" },
-            { id: "artist", type: "text", points: 2, text: "Nevn en norsk artist som får et stort internasjonalt gjennombrudd i 2027." },
             {
               id: "kinofilm", type: "choice", points: 1,
               results: { sortByCount: true },
