@@ -395,6 +395,7 @@ fieldset.question:nth-of-type(2n) .qnum,
 .help + .scoring { margin-top: -10px; }
 @media (max-width: 520px) { .help, .scoring { margin-left: 0; } }
 
+fieldset.question > legend + .name-field,
 fieldset.question > legend + input,
 fieldset.question > legend + .options,
 fieldset.question > legend + .number-row,
@@ -607,6 +608,8 @@ img.logo { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
 body:not(:has(.intro-block)) main { margin-top: -50px; position: relative; z-index: 2; }
 
 /* ---------- låste spørsmål (dependsOn) ---------- */
+.field-error { margin: 6px 0 0; font-size: 0.88rem; font-weight: 500; color: var(--red); }
+input.invalid { border-color: var(--red); background: var(--red-soft); }
 .locked-note { display: none; margin: 2px 0 12px 42px; font-size: 0.88rem; font-weight: 500; color: var(--muted); }
 fieldset.locked .locked-note { display: block; }
 fieldset.locked legend,

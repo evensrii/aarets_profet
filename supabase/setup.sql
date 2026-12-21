@@ -101,6 +101,8 @@ language plpgsql security definer set search_path = public
 as $$
 declare
   v_name text := btrim(coalesce(p_name, ''));
+  v_id   text;
+  v_val  text;
 begin
   if length(v_name) = 0 or length(v_name) > 40 then
     raise exception 'Skriv inn et navn (maks 40 tegn).';
@@ -109,6 +111,17 @@ begin
      or length(p_answers::text) > 50000 then
     raise exception 'Ugyldige svar.';
   end if;
+
+  -- Spørsmålene om vennegjengen må ha et navn: tomt, «Ingen», «Ikke noen» osv. avvises
+  foreach v_id in array array['gjeng_op', 'gjeng_tv', 'gjeng_flytter', 'gjeng_kjaeledyr',
+                              'gjeng_jobb', 'gjeng_reise', 'gjeng_lop'] loop
+    v_val := case when jsonb_typeof(p_answers -> v_id) = 'string' then p_answers ->> v_id end;
+    v_val := btrim(regexp_replace(regexp_replace(lower(coalesce(v_val, '')), '[^[:alpha:] ]+', ' ', 'g'), '\s+', ' ', 'g'));
+    if v_val = ''
+       or v_val ~ '^(ingen|ingenting|ikke noen|ikkje nokon|ikke nokon|ikkje noen|null|nei|niks|none|nobody|no one|noone|vet ikke|aner ikke|usikker|kanskje)( |$)' then
+      raise exception 'Spørsmålene om vennegjengen må besvares med et navn. «Ingen» er ikke et gyldig svar.';
+    end if;
+  end loop;
   if quiz_is_closed() then
     raise exception 'Beklager, svarfristen har gått ut.';
   end if;

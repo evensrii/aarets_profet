@@ -191,11 +191,19 @@
         input = el("input", { type: "text", name, required, maxlength: "200" });
         input.value = saved || "";
         if (q.section && q.section.requireName) {
-          input.placeholder = "Et navn";
-          const check = () => input.setCustomValidity(isNoName(input.value)
-            ? "Skriv et navn. «Ingen» er ikke et gyldig svar." : "");
-          input.addEventListener("input", check);
+          const field = input;
+          field.placeholder = "Et navn";
+          const msg = "Skriv et navn. «Ingen» er ikke et gyldig svar.";
+          const error = el("p", { class: "field-error", hidden: true }, "⛔ " + msg);
+          const check = () => {
+            const bad = isNoName(field.value);
+            field.setCustomValidity(bad ? msg : "");  // skjemaet kan ikke leveres så lenge feltet er ugyldig
+            field.classList.toggle("invalid", bad);
+            error.hidden = !bad;
+          };
+          field.addEventListener("input", check);
           check();
+          input = el("div", { class: "name-field" }, field, error);
         }
       }
       const dep = q.dependsOn && Quiz.questions.find((x) => x.id === q.dependsOn.id);
