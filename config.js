@@ -177,7 +177,7 @@ window.QUIZ_CONFIG = {
             { id: "norge_england", type: "choice", points: 1, text: "Hvordan går Norge – England på Ullevål 27. mars?", options: ["Seier", "Uavgjort", "Tap"] },
             {
               id: "em_kvalik", type: "yesno", points: 1,
-              text: "Kvalifiserer Norges herrelandslag seg direkte til EM 2028?",
+              text: "Kvalifiserer Norges herrelandslag seg direkte til fotball-EM 2028?",
               help: "Ordinær kvalifisering. Kvalifisering gjennom playoff etter Nations League osv. teller ikke.",
             },
             {
