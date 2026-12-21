@@ -316,6 +316,7 @@
   // ---------------------------------------------------------------- resultater
   function renderResults(rows) {
     mode = "results";
+    document.querySelectorAll(".date-countdown").forEach((n) => { n.textContent = "Svarene er avslørt 🎉"; });
     statusBox.replaceChildren(
       el("div", { class: "card status revealed" },
         el("strong", {}, "Svarene er avslørt! "),
@@ -342,9 +343,11 @@
 
   function byQuestion(rows) {
     return el("div", {}, Quiz.grouped((q) => {
+      const opts = resultOptions(q);
       let body;
       if (q.type === "choice" || q.type === "yesno") body = choiceSummary(q, rows);
-      else if (q.type === "number") body = numberSummary(q, rows);
+      else if (q.type === "number") body = [numberSummary(q, rows), opts.histogram ? histogram(q, rows, opts.histogram) : null];
+      else if (q.type === "text" || q.type === "multitext") body = textSummary(q, rows, opts);
       else body = el("ul", { class: "answers" }, rows.map((r) =>
         el("li", {}, el("span", { class: "who" }, r.name), el("span", { class: "what" }, formatAnswer(q, r.answers[q.id])))));
       return el("section", { class: "card result" },
@@ -366,7 +369,10 @@
       [...groups].map(([opt, names]) =>
         el("div", { class: "bar-row" + (names.length ? "" : " empty") },
           el("div", { class: "bar-label" },
-            el("span", {}, opt), el("span", { class: "count" }, String(names.length))),
+            el("span", { class: "bar-title" },
+              q.posters && q.posters[opt] ? el("img", { class: "thumb", src: q.posters[opt], alt: "", loading: "lazy", referrerpolicy: "no-referrer" }) : null,
+              el("span", {}, opt)),
+            el("span", { class: "count" }, String(names.length))),
           el("div", { class: "bar" }, el("div", { class: "fill", style: `width:${(names.length / total) * 100}%` })),
           names.length ? el("div", { class: "bar-names" }, names.join(", ")) : null)),
       blank.length ? el("p", { class: "muted small" }, "Ikke svart: " + blank.join(", ")) : null);
@@ -386,12 +392,191 @@
       : null;
     const round = (x) => Math.round(x * 100) / 100;
     return el("div", {},
-      el("ul", { class: "answers" }, vals.map((x) =>
-        el("li", {}, el("span", { class: "who" }, x.name), el("span", { class: "what" }, formatAnswer(q, x.v))))),
+      // like tall på én linje, fra lavest til høyest
+      el("ul", { class: "answers compact" }, [...new Set(nums)].map((v) =>
+        el("li", {},
+          el("span", { class: "answer-label" }, formatAnswer(q, v)),
+          el("span", { class: "bar-names" }, vals.filter((x) => x.v === v).map((x) => x.name).join(", "))))),
       nums.length ? el("p", { class: "muted small" },
         `Snitt: ${formatAnswer(q, round(avg))} · Median: ${formatAnswer(q, round(med))} · ` +
         `Lavest: ${formatAnswer(q, nums[0])} · Høyest: ${formatAnswer(q, nums[nums.length - 1])}`) : null,
       blank.length ? el("p", { class: "muted small" }, "Ikke svart: " + blank.join(", ")) : null);
+  }
+
+  // ---------------------------------------------------------------- resultatgrafer
+  // Innstillinger fra spørsmålet, eller fra delen det står i (gjelder da tekstspørsmålene)
+  function resultOptions(q) {
+    if (q.results) return q.results;
+    if (q.type === "text" && q.section && q.section.results) return q.section.results;
+    return {};
+  }
+
+  // Sammenligningsnøkkel: små bokstaver, uten aksenter, tegn og «FC»
+  function key(s) {
+    return String(s).toLowerCase()
+      .replace(/ø/g, "o").replace(/æ/g, "ae").replace(/å/g, "a")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9 ]+/g, " ")
+      .replace(/\b(a?fc|f c)\b/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  // Antall skrivefeil mellom to ord (ombyttede nabobokstaver, «Arsneal», teller som én)
+  function distance(a, b) {
+    if (a === b) return 0;
+    let prev2 = null;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (prev2 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
+      }
+      prev2 = prev;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // Hvor mange skrivefeil som tåles, etter lengden på ordet
+  const tolerance = (k) => (k.length <= 3 ? 0 : k.length <= 6 ? 1 : 2);
+  const close = (a, b) => distance(a, b) <= Math.min(tolerance(a), tolerance(b));
+
+  // Kjente navn (deltakere eller en liste i config) som svarene kan slås sammen med
+  function canonicalList(opts) {
+    if (opts.canonical === "participants") return (C.participants || []).map((name) => ({ name }));
+    return opts.canonical || [];
+  }
+  // Finner det kjente navnet et svar passer best med. Uklare treff («Thomas» når det finnes tre) gir null.
+  function matchCanonical(k, list) {
+    const score = (c) => {
+      let best = Infinity;
+      for (const ck of [c.name, ...(c.aliases || [])].map(key)) {
+        if (ck === k) return 0;
+        if (close(k, ck)) best = Math.min(best, distance(k, ck));
+      }
+      // bare fornavnet holder også («Tom» → «Tom Håkon»)
+      if (key(c.name).split(" ")[0] === k) best = Math.min(best, 0.5);
+      return best;
+    };
+    const scored = list.map((c) => ({ c, s: score(c) })).filter((x) => x.s < Infinity).sort((x, y) => x.s - y.s);
+    if (!scored.length || (scored[1] && scored[1].s === scored[0].s)) return null;
+    return scored[0].c;
+  }
+
+  // Slår sammen like svar (også med små skrivefeil). Gir [{ label, logo, names }], mest nevnt først.
+  function groupAnswers(q, rows, opts) {
+    const list = canonicalList(opts);
+    const groups = [];
+    for (const r of rows) {
+      const raw = r.answers[q.id];
+      const values = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
+      const seen = new Set();
+      for (const v of values) {
+        const text = String(v).trim();
+        const k = key(text);
+        if (!k) continue;
+        const c = matchCanonical(k, list);
+        let g = c ? groups.find((x) => x.canonical === c)
+          : groups.find((x) => !x.canonical && x.keys.some((gk) => close(k, gk)));
+        if (!g) {
+          g = { canonical: c, keys: [], spellings: new Map(), names: [] };
+          groups.push(g);
+        }
+        g.keys.push(k);
+        g.spellings.set(text, (g.spellings.get(text) || 0) + 1);
+        if (!seen.has(g)) { g.names.push(r.name); seen.add(g); }
+      }
+    }
+    // Bare etternavnet («Jagland», «Trump») slås sammen med det fulle navnet, hvis det er entydig
+    for (const g of [...groups]) {
+      if (g.canonical || g.keys.some((k) => k.includes(" "))) continue;
+      const fulls = groups.filter((x) => x !== g && !x.canonical &&
+        x.keys.some((xk) => xk.includes(" ") && g.keys.some((k) => close(k, xk.split(" ").pop()))));
+      if (fulls.length !== 1) continue;
+      const target = fulls[0];
+      target.keys.push(...g.keys);
+      for (const [s, n] of g.spellings) target.spellings.set(s, (target.spellings.get(s) || 0) + n);
+      for (const name of g.names) if (!target.names.includes(name)) target.names.push(name);
+      groups.splice(groups.indexOf(g), 1);
+    }
+    for (const g of groups) {
+      // navnet vises slik flest skrev det, men det fulle navnet foretrekkes framfor bare etternavnet
+      g.label = g.canonical ? g.canonical.name
+        : [...g.spellings].sort((a, b) => (b[0].includes(" ") - a[0].includes(" ")) || (upper(b[0]) - upper(a[0])) || b[1] - a[1])[0][0];
+      // «girl in red» → «Girl In Red» hvis ingen skrev det med stor forbokstav
+      if (!g.canonical && g.label === g.label.toLowerCase()) g.label = g.label.replace(/(^|\s)\S/g, (m) => m.toUpperCase());
+      g.logo = g.canonical && g.canonical.logo;
+    }
+    return groups.sort((a, b) => b.names.length - a.names.length || a.label.localeCompare(b.label, "nb"));
+  }
+
+  // antall ord som starter med stor bokstav («Kong Harald» foran «kong Harald»)
+  const upper = (s) => (s.match(/(^|\s)\p{Lu}/gu) || []).length;
+
+  const logoImg = (url) => url ? el("img", { class: "logo", src: url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }) : null;
+
+  function textSummary(q, rows, opts) {
+    const groups = groupAnswers(q, rows, opts);
+    const answered = new Set(groups.flatMap((g) => g.names));
+    const blank = rows.filter((r) => !answered.has(r.name)).map((r) => r.name);
+    const top = groups.length ? groups[0].names.length : 0;
+    const chart = opts.chart && top >= (opts.chart.showIf || 1) ? barChart(groups, opts.chart) : null;
+    return el("div", {},
+      el("ul", { class: "answers grouped" }, groups.map((g) =>
+        el("li", {},
+          el("div", { class: "answer-main" },
+            el("span", { class: "answer-label" }, g.label, logoImg(g.logo)),
+            el("span", { class: "count" }, String(g.names.length))),
+          el("div", { class: "bar-names" }, g.names.join(", "))))),
+      blank.length ? el("p", { class: "muted small" }, "Ikke svart: " + blank.join(", ")) : null,
+      chart);
+  }
+
+  // Liggende stolper over de mest nevnte svarene
+  function barChart(groups, cfg) {
+    const shown = groups.filter((g) => g.names.length >= (cfg.include || (cfg.showIf > 1 ? 2 : 1))).slice(0, cfg.max || 10);
+    if (!shown.length) return null;
+    const top = shown[0].names.length;
+    return el("figure", { class: "chart" },
+      el("figcaption", {}, "Mest nevnt"),
+      el("div", { class: "hbars" }, shown.map((g) =>
+        el("div", { class: "hbar", title: g.names.join(", ") },
+          el("span", { class: "hbar-label" }, g.label, logoImg(g.logo)),
+          el("span", { class: "hbar-track" },
+            el("span", { class: "hbar-fill", style: "width:" + (g.names.length / top) * 100 + "%" })),
+          el("span", { class: "hbar-count" }, String(g.names.length))))));
+  }
+
+  // Søylediagram over tallsvarene, gruppert i intervaller
+  function histogram(q, rows, cfg) {
+    const vals = rows
+      .filter((r) => r.answers[q.id] != null && r.answers[q.id] !== "")
+      .map((r) => ({ name: r.name, v: Number(r.answers[q.id]) }))
+      .filter((x) => Number.isFinite(x.v));
+    if (vals.length < 2) return null;
+    let bin = cfg.bin || 1;
+    const lo = Math.min(...vals.map((x) => x.v)), hi = Math.max(...vals.map((x) => x.v));
+    while ((hi - lo) / bin > 24) bin *= 2;  // hold antall søyler nede ved ekstreme svar
+    const start = Math.floor(lo / bin + 1e-9) * bin;
+    const n = Math.floor((hi - start) / bin + 1e-9) + 1;
+    const bins = Array.from({ length: n }, (_, i) => ({ from: start + i * bin, names: [] }));
+    for (const x of vals) bins[Math.min(n - 1, Math.floor((x.v - start) / bin + 1e-9))].names.push(x.name);
+    const top = Math.max(...bins.map((b) => b.names.length));
+    const dec = String(bin).includes(".") ? String(bin).split(".")[1].length : 0;
+    const fmt = (v) => v.toLocaleString("nb-NO", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const unit = q.unit ? " " + q.unit : "";
+    return el("figure", { class: "chart" },
+      el("figcaption", {}, "Fordeling"),
+      el("div", { class: "histo", style: "--n:" + n }, bins.map((b) =>
+        el("div", {
+          class: "histo-col" + (b.names.length ? "" : " empty"),
+          title: fmt(b.from) + "–" + fmt(b.from + bin) + unit + (b.names.length ? ": " + b.names.join(", ") : ""),
+        },
+          el("span", { class: "histo-plot" },
+            el("span", { class: "histo-count" }, b.names.length ? String(b.names.length) : ""),
+            el("span", { class: "histo-bar", style: "height:calc((100% - 18px) * " + (b.names.length / top).toFixed(3) + ")" })),
+          el("span", { class: "histo-label" }, fmt(b.from))))),
+      el("p", { class: "muted small chart-note" }, "Hver søyle er et intervall på " + fmt(bin) + unit + ", fra tallet under søylen."));
   }
 
   function byPerson(rows) {
