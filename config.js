@@ -77,7 +77,6 @@ window.QUIZ_CONFIG = {
             {
               id: "epstein_nordmenn", type: "multitext", count: 3, points: 3, pointsLabel: "1 poeng per riktig",
               required: false, dependsOn: { id: "epstein", value: "Ja" },
-              results: { chart: { showIf: 3 } },
               text: "Hvis ja, hvilke nordmenn viser seg å være nevnt/bli involvert?",
               help: "Skriv opptil tre navn.",
             },
@@ -121,6 +120,7 @@ window.QUIZ_CONFIG = {
             { id: "artist", type: "text", points: 2, text: "Nevn en norsk artist som får et stort internasjonalt gjennombrudd i 2027." },
             {
               id: "kinofilm", type: "choice", points: 1,
+              results: { sortByCount: true },
               text: "Hvilken av disse filmene trekker flest kinobesøkende i premierehelgen?",
               options: [
                 "Avengers: Secret Wars",
@@ -141,6 +141,7 @@ window.QUIZ_CONFIG = {
             },
             {
               id: "oscar", type: "choice", points: 1,
+              results: { sortByCount: true },
               text: "Hvilken film blir kåret til beste film under Oscar-utdelingen 14. mars 2027?",
               other: "Annen film:", // eget tekstfelt under plakatene
               options: [
@@ -183,7 +184,6 @@ window.QUIZ_CONFIG = {
               id: "premier_league", type: "text", points: 1,
               text: "Hvem vinner inneværende sesong (2026/27) av Premier League?",
               results: {
-                chart: { showIf: 3 },
                 // Svarene slås sammen med riktig klubb (også «Man City», «Spurs», skrivefeil osv.), og logoen vises ved navnet
                 canonical: [
                 { name: "Arsenal", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/5/53/Arsenal_FC.svg/120px-Arsenal_FC.svg.png", aliases: ["Gunners"] },
@@ -236,10 +236,9 @@ window.QUIZ_CONFIG = {
           questions: [
             {
               id: "dodsfall", type: "multitext", count: 3, points: 6, pointsLabel: "2 poeng per riktig",
-              results: { chart: { showIf: 3 } },
               text: "Gjett tre nasjonalt eller internasjonalt kjente personer som dør i løpet av 2027.",
             },
-            { id: "time_poty", type: "text", points: 3, text: "Hvem kåres av Time Magazine til «Person of the Year» i 2027?", results: { chart: { showIf: 3 } } },
+            { id: "time_poty", type: "text", points: 3, text: "Hvem kåres av Time Magazine til «Person of the Year» i 2027?" },
           ],
         },
       ],
@@ -248,8 +247,8 @@ window.QUIZ_CONFIG = {
       title: "Del 2: Vennegjengen",
       intro: "Svar med et navn fra gjengen. Du kan ikke svare deg selv, egen partner eller noen du allerede vet at det gjelder. Et navn kreves, «Ingen» er ikke et gyldig svar.",
       requireName: true, // tekstsvar som «Ingen», «Ikke noen» osv. avvises
-      // På resultatsiden: stolpediagram over de mest nevnte, og navn slås sammen med deltakerlisten
-      results: { chart: { showIf: 1 }, canonical: "participants" },
+      // På resultatsiden slås navn sammen med deltakerlisten (også bare fornavn og skrivefeil)
+      results: { canonical: "participants" },
       questions: [
         { id: "gjeng_op", type: "text", points: 1, text: "Hvem får mest omtale i ØP?", help: "Lokalkjendisen Ole gjelder ikke." },
         { id: "gjeng_tv", type: "text", points: 1, text: "Hvem kommer først på TV?", help: "Lokalkjendisen Ole gjelder ikke." },

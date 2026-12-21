@@ -316,7 +316,7 @@
   // ---------------------------------------------------------------- resultater
   function renderResults(rows) {
     mode = "results";
-    document.querySelectorAll(".date-countdown").forEach((n) => { n.textContent = "Svarene er avslørt 🎉"; });
+    document.querySelectorAll(".date-countdown").forEach((n) => n.remove());  // det grønne feltet under sier det samme
     statusBox.replaceChildren(
       el("div", { class: "card status revealed" },
         el("strong", {}, "Svarene er avslørt! "),
@@ -365,8 +365,10 @@
       groups.get(v).push(r.name);
     }
     const total = rows.length || 1;
+    const entries = [...groups];
+    if (resultOptions(q).sortByCount) entries.sort((x, y) => y[1].length - x[1].length);  // stabil: likt antall beholder rekkefølgen
     return el("div", { class: "bars" },
-      [...groups].map(([opt, names]) =>
+      entries.map(([opt, names]) =>
         el("div", { class: "bar-row" + (names.length ? "" : " empty") },
           el("div", { class: "bar-label" },
             el("span", { class: "bar-title" },
@@ -519,8 +521,6 @@
     const groups = groupAnswers(q, rows, opts);
     const answered = new Set(groups.flatMap((g) => g.names));
     const blank = rows.filter((r) => !answered.has(r.name)).map((r) => r.name);
-    const top = groups.length ? groups[0].names.length : 0;
-    const chart = opts.chart && top >= (opts.chart.showIf || 1) ? barChart(groups, opts.chart) : null;
     return el("div", {},
       el("ul", { class: "answers grouped" }, groups.map((g) =>
         el("li", {},
@@ -528,23 +528,7 @@
             el("span", { class: "answer-label" }, g.label, logoImg(g.logo)),
             el("span", { class: "count" }, String(g.names.length))),
           el("div", { class: "bar-names" }, g.names.join(", "))))),
-      blank.length ? el("p", { class: "muted small" }, "Ikke svart: " + blank.join(", ")) : null,
-      chart);
-  }
-
-  // Liggende stolper over de mest nevnte svarene
-  function barChart(groups, cfg) {
-    const shown = groups.filter((g) => g.names.length >= (cfg.include || (cfg.showIf > 1 ? 2 : 1))).slice(0, cfg.max || 10);
-    if (!shown.length) return null;
-    const top = shown[0].names.length;
-    return el("figure", { class: "chart" },
-      el("figcaption", {}, "Mest nevnt"),
-      el("div", { class: "hbars" }, shown.map((g) =>
-        el("div", { class: "hbar", title: g.names.join(", ") },
-          el("span", { class: "hbar-label" }, g.label, logoImg(g.logo)),
-          el("span", { class: "hbar-track" },
-            el("span", { class: "hbar-fill", style: "width:" + (g.names.length / top) * 100 + "%" })),
-          el("span", { class: "hbar-count" }, String(g.names.length))))));
+      blank.length ? el("p", { class: "muted small" }, "Ikke svart: " + blank.join(", ")) : null);
   }
 
   // Søylediagram over tallsvarene, gruppert i intervaller

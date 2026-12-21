@@ -571,13 +571,6 @@ img.logo { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
   font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--green-dark); margin-bottom: 12px;
 }
-.hbars { display: flex; flex-direction: column; gap: 8px; }
-.hbar { display: grid; grid-template-columns: minmax(90px, 34%) 1fr 28px; align-items: center; gap: 10px; font-size: 0.9rem; }
-.hbar-label { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; text-align: right; line-height: 1.2; overflow-wrap: anywhere; }
-.hbar-track { height: 14px; }
-.hbar-fill { display: block; height: 100%; min-width: 4px; background: var(--green); border-radius: 0 4px 4px 0; }
-.hbar-count { font-weight: 700; color: var(--green-dark); font-variant-numeric: tabular-nums; }
-
 .histo { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; }
 .histo-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .histo-plot { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 130px; width: 100%; }
