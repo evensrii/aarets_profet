@@ -140,6 +140,7 @@ window.QUIZ_CONFIG = {
             {
               id: "oscar", type: "choice", points: 1,
               text: "Hvilken film blir kåret til beste film under Oscar-utdelingen 14. mars 2027?",
+              other: "Annen film:", // eget tekstfelt under plakatene
               options: [
                 "The Debut",
                 "Digger",

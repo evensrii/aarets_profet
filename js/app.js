@@ -147,6 +147,25 @@
             cover,
             el("span", { class: "poster-name" }, opt));
         }));
+        if (q.other) {
+          // «Annen film»: fritekst som erstatter valget blant plakatene
+          const radios = [...input.querySelectorAll("input[type=radio]")];
+          const otherInput = el("input", { type: "text", name, maxlength: "200", placeholder: "Skriv inn tittelen" });
+          if (saved && !q.options.includes(saved)) otherInput.value = saved;
+          const sync = () => {
+            const hasOther = otherInput.value.trim() !== "";
+            for (const r of radios) r.required = required && !hasOther;
+            otherInput.closest(".other-row").classList.toggle("filled", hasOther);
+          };
+          otherInput.addEventListener("input", () => {
+            if (otherInput.value.trim() !== "") radios.forEach((r) => { r.checked = false; });
+            sync();
+          });
+          radios.forEach((r) => r.addEventListener("change", () => { otherInput.value = ""; sync(); }));
+          input.append(el("label", { class: "other-row" },
+            el("span", {}, typeof q.other === "string" ? q.other : "Annet:"), otherInput));
+          sync();
+        }
       } else if (q.type === "choice" || q.type === "yesno") {
         input = el("div", { class: "options" + (q.type === "yesno" ? " inline" : "") }, q.options.map((opt) =>
           el("label", { class: "option" },

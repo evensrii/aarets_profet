@@ -472,6 +472,21 @@ textarea { resize: vertical; }
 .option.poster .poster-name { font-size: 0.85rem; line-height: 1.25; }
 .option.poster:has(input:checked) .cover { outline: 3px solid var(--green); outline-offset: 2px; }
 .option.poster:hover { transform: translateY(-2px); }
+.options.posters .other-row {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-weight: 500;
+  transition: border-color 0.15s, background 0.15s;
+}
+.options.posters .other-row span { white-space: nowrap; }
+.options.posters .other-row input { flex: 1; min-width: 0; margin: 0; }
+.options.posters .other-row:focus-within,
+.options.posters .other-row.filled { border-color: var(--green); }
+.options.posters .other-row.filled { background: var(--green-soft); color: var(--green-dark); }
 
 .multi { display: flex; flex-direction: column; gap: 8px; }
 
