@@ -316,12 +316,20 @@
   // ---------------------------------------------------------------- resultater
   function renderResults(rows) {
     mode = "results";
-    // Svarfristen er uinteressant når svarene vises: bare fasit-datoen står igjen (det grønne feltet sier at de er avslørt)
-    document.querySelectorAll(".date-tile.primary").forEach((n) => { n.parentNode.classList.add("single"); n.remove(); });
-    statusBox.replaceChildren(
-      el("div", { class: "card status revealed" },
-        el("strong", {}, "Svarene er avslørt! "),
-        `${rows.length} ${rows.length === 1 ? "deltaker" : "deltakere"}.`));
+    // Svarfrist-flisen byttes ut med en flis om at svarene er avslørt, over fasit-datoen
+    const revealedTile = el("div", { class: "date-tile primary revealed" },
+      el("span", { class: "date-label" }, "Svarfristen er ute"),
+      el("span", { class: "date-value" }, "Svarene er avslørt 🎉"),
+      el("span", { class: "date-detail" },
+        `${rows.length} ${rows.length === 1 ? "deltaker" : "deltakere"} har svart. Se alle svarene under.`));
+    const oldTile = document.querySelector(".date-tile.primary");
+    if (oldTile) {
+      oldTile.parentNode.classList.add("single");
+      oldTile.replaceWith(revealedTile);
+      statusBox.replaceChildren();
+    } else {
+      statusBox.replaceChildren(el("div", { class: "card status revealed" }, revealedTile));
+    }
 
     const content = el("div");
     const tabs = [
