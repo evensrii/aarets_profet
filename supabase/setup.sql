@@ -112,16 +112,19 @@ begin
     raise exception 'Ugyldige svar.';
   end if;
 
-  -- Spørsmålene om vennegjengen må ha et navn: tomt, «Ingen», «Ikke noen» osv. avvises
-  foreach v_id in array array['gjeng_op', 'gjeng_tv', 'gjeng_flytter', 'gjeng_kjaeledyr',
-                              'gjeng_jobb', 'gjeng_reise', 'gjeng_lop'] loop
-    v_val := case when jsonb_typeof(p_answers -> v_id) = 'string' then p_answers ->> v_id end;
-    v_val := btrim(regexp_replace(regexp_replace(lower(coalesce(v_val, '')), '[^[:alpha:] ]+', ' ', 'g'), '\s+', ' ', 'g'));
-    if v_val = ''
-       or v_val ~ '^(ingen|ingenting|ikke noen|ikkje nokon|ikke nokon|ikkje noen|null|nei|niks|none|nobody|no one|noone|vet ikke|aner ikke|usikker|kanskje)( |$)' then
-      raise exception 'Spørsmålene om vennegjengen må besvares med et navn. «Ingen» er ikke et gyldig svar.';
-    end if;
-  end loop;
+  -- Spørsmålene om vennegjengen må ha et navn: tomt, «Ingen», «Ikke noen» osv. avvises.
+  -- Gjelder bare quizer som har disse spørsmålene (foreldrenes quiz har dem ikke).
+  if exists (select 1 from jsonb_object_keys(p_answers) k where k like 'gjeng\_%') then
+    foreach v_id in array array['gjeng_op', 'gjeng_tv', 'gjeng_flytter', 'gjeng_kjaeledyr',
+                                'gjeng_jobb', 'gjeng_reise', 'gjeng_lop'] loop
+      v_val := case when jsonb_typeof(p_answers -> v_id) = 'string' then p_answers ->> v_id end;
+      v_val := btrim(regexp_replace(regexp_replace(lower(coalesce(v_val, '')), '[^[:alpha:] ]+', ' ', 'g'), '\s+', ' ', 'g'));
+      if v_val = ''
+         or v_val ~ '^(ingen|ingenting|ikke noen|ikkje nokon|ikke nokon|ikkje noen|null|nei|niks|none|nobody|no one|noone|vet ikke|aner ikke|usikker|kanskje)( |$)' then
+        raise exception 'Spørsmålene om vennegjengen må besvares med et navn. «Ingen» er ikke et gyldig svar.';
+      end if;
+    end loop;
+  end if;
   if quiz_is_closed() then
     raise exception 'Beklager, svarfristen har gått ut.';
   end if;
