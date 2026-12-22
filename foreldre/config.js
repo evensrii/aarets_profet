@@ -6,9 +6,8 @@ window.QUIZ_CONFIG = {
   // Fra Supabase: Project Settings → API Keys / Data API.
   // Begge disse er ment å være offentlige, så de kan ligge i repoet.
   // (Admin-koden skal derimot ALDRI stå her.)
-  // Fylles inn når det nye Supabase-prosjektet er laget
-  supabaseUrl: "https://DITT-PROSJEKT.supabase.co",
-  supabaseKey: "DIN-PUBLISHABLE-KEY",
+  supabaseUrl: "https://miyizdocvxjnpfchycrp.supabase.co",
+  supabaseKey: "sb_publishable_lVSnfT0pwHav1PDNWcNFeQ_fcxOJ3sY",
 
   // Holder kladd og «har svart» i nettleseren adskilt fra vennegjengens quiz
   storageKey: "foreldre",
