@@ -23,7 +23,8 @@ window.QUIZ_CONFIG = {
   // Valgfritt: hvem som skal svare. Brukes til å vise hvem vi venter på.
   // Svarer to sammen (f.eks. «Jan og Bente»), regnes begge som ferdige.
   participants: [
-    "Halfdan", "Ragnhild", "Ingrid", "Per", "Kari",
+    "Kjetil", "Marit", "Arne Jørgen", "Gerd Astrid", "Jan", "Bente", "Gunnar",
+    "Elisabeth", "Ellen", "Johan", "Eli", "Halfdan", "Ragnhild",
   ],
 
   // Introduksjonen øverst på siden.
