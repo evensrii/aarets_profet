@@ -29,9 +29,10 @@ window.QUIZ_CONFIG = {
   // Introduksjonen øverst på siden.
   // I tekstene blir {spm:ID} byttet ut med «spørsmål N», der N er nummeret til spørsmålet med den id-en.
   intro: {
-    lead: "Velkommen til årets spådomsquiz!\nHer kommer en liten «quiz» om det kommende året. Hvem blir «Årets profet 2027»?",
+    lead: "Her kommer en liten «quiz» om det kommende året. Hvem blir «Årets profet 2027»?",
     // Et avsnitt kan være en tekst, eller { text: "...", bold: true } for fet skrift.
     paragraphs: [
+      "Velkommen til årets spådomsquiz!",
       "Ingen får se hverandres svar før svarfristen har gått ut. Da vil svarene være synlige for alle.",
       { text: "Man kan svare selv eller parvis. Og husk, den som intet våger, intet vinner!", bold: true },
     ],
@@ -42,8 +43,7 @@ window.QUIZ_CONFIG = {
     rules: [
       "Alle spørsmål gjelder for 2027 hvis ikke annet er spesifisert.",
       "I disse autoritære tider har Halfdan siste ord, selv om han deltar selv.",
-      // Står inntil videre (blå skrift): det finnes ingen spørsmål om gjengen i denne versjonen
-      { text: "På spørsmålene som gjelder gjengen selv, er det ikke lov å svare seg selv, egen partner eller noen man allerede vet at det gjelder.", blue: true },
+      "På spørsmålene som gjelder gjengen selv, er det ikke lov å svare seg selv, egen partner eller noen man allerede vet at det gjelder.",
       "Ved poenglikhet vinner den som var nærmest på {spm:temp_oslo} (høyeste temperatur).",
       "Den med flest poeng kåres til «Årets profet 2027» og vinner en liten premie.",
     ],
@@ -247,12 +247,25 @@ window.QUIZ_CONFIG = {
       ],
     },
     {
-      title: "Del 2: Årets store overraskelse",
+      title: "Del 2: Vennegjengen",
+      intro: "Svar med et navn fra gjengen. Du kan ikke svare deg selv, egen partner eller noen du allerede vet at det gjelder. Et navn kreves, «Ingen» er ikke et gyldig svar.",
+      requireName: true, // tekstsvar som «Ingen», «Ikke noen» osv. avvises (også i databasen, for id-er som starter med gjeng_)
+      // På resultatsiden slås navn sammen med deltakerlisten (også bare fornavn og skrivefeil)
+      results: { canonical: "participants" },
+      // PLASSHOLDERE: byttes ut med de ekte spørsmålene. Navnespørsmål må ha id som starter med «gjeng_».
+      questions: [
+        { id: "gjeng_reise", type: "text", points: 1, text: "Hvem reiser lengst vekk fra Norge?" },
+        { id: "gjeng_kjaeledyr", type: "text", points: 1, text: "Hvem skaffer seg (nytt) kjæledyr?" },
+        { id: "gjeng_jobb", type: "text", points: 1, text: "Hvem får ny jobb?" },
+      ],
+    },
+    {
+      title: "Del 3: Årets store overraskelse",
       questions: [
         {
           id: "profeti", type: "longtext", points: 5, pointsLabel: "3–5 poeng",
           text: "Årets profeti: Hva blir årets store overraskelse?",
-          help: "I samfunnet generelt, ikke i vennegjengen. Even avgjør hvem som kommer nærmest (om noen).",
+          help: "I samfunnet generelt, ikke i vennegjengen. Halfdan avgjør hvem som kommer nærmest (om noen).",
           scoring: "3–5 poeng, avhengig av hvor imponerende forslaget som slår til er.",
         },
       ],
