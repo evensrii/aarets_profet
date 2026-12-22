@@ -2,7 +2,8 @@
   const { C, rpc, el, formatAnswer } = Quiz;
   const statusBox = document.getElementById("status");
   const main = document.getElementById("main");
-  const keyBase = "quiz:" + C.title + ":";
+  // storageKey skiller quizer på samme nettsted (f.eks. /foreldre/) fra hverandre i nettleseren
+  const keyBase = "quiz:" + (C.storageKey || C.title) + ":";
   const SUBMITTED_KEY = keyBase + "submitted";
   const DRAFT_KEY = keyBase + "draft";
 

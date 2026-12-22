@@ -161,6 +161,10 @@ window.Quiz = (function () {
   }
 
   // ---- introduksjon ----
+  // Et avsnitt eller en regel kan være en tekst, eller { text, bold: true } / { text, blue: true }
+  const textOf = (p) => (typeof p === "string" ? p : p.text);
+  const textClass = (p) => (typeof p === "string" ? null : [p.bold && "bold", p.blue && "blue"].filter(Boolean).join(" ") || null);
+
   function introBlock() {
     const intro = C.intro;
     if (!intro || typeof intro === "string") return null;
@@ -177,15 +181,13 @@ window.Quiz = (function () {
           }))
         : null,
       el("section", { class: "card about" },
-        (intro.paragraphs || []).map((p) => typeof p === "string"
-          ? el("p", {}, fillRefs(p))
-          : el("p", { class: p.bold ? "bold" : null }, fillRefs(p.text))),
+        (intro.paragraphs || []).map((p) => el("p", { class: textClass(p) }, fillRefs(textOf(p)))),
         (intro.rules || []).length
           ? [
               el("div", { class: "rules-head" },
                 el("span", { class: "rules-title" }, "Regler"),
                 max ? el("span", { class: "rules-max" }, `Maks ${max} poeng`) : null),
-              el("ul", { class: "rules-list" }, intro.rules.map((r) => el("li", {}, fillRefs(r)))),
+              el("ul", { class: "rules-list" }, intro.rules.map((r) => el("li", { class: textClass(r) }, fillRefs(textOf(r))))),
             ]
           : null));
   }

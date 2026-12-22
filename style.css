@@ -107,7 +107,7 @@ h1 {
   color: #fff;
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
 }
-.intro { max-width: 500px; margin: 14px auto 0; color: rgba(255, 255, 255, 0.85); font-size: 1.08rem; }
+.intro { white-space: pre-line; max-width: 500px; margin: 14px auto 0; color: rgba(255, 255, 255, 0.85); font-size: 1.08rem; }
 h2 { margin: 0 0 10px; font-size: 1.35rem; font-weight: 700; }
 h3 { margin: 0 0 6px; font-size: 1.1rem; font-weight: 500; line-height: 1.35; }
 
@@ -624,6 +624,7 @@ fieldset.question { transition: opacity 0.2s; }
 #quiz-form > .actions + .actions { margin-top: 6px; }
 
 .about p.bold { font-weight: 700; color: var(--green-dark); }
+.about .blue { color: #1f5fbf; }
 
 /* den andre datoen: grønn og litt kraftigere, men under svarfristen i rang */
 .date-tile:not(.primary) {

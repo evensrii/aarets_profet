@@ -1,7 +1,7 @@
 (function () {
   const { C, rpc, el } = Quiz;
   const root = document.getElementById("main");
-  const CODE_KEY = "quiz-admin-code";
+  const CODE_KEY = "quiz-admin-code" + (C.storageKey ? ":" + C.storageKey : "");
 
   document.title = "Admin – " + C.title;
   document.getElementById("title").textContent = C.title;
