@@ -97,10 +97,10 @@ window.QUIZ_CONFIG = {
           questions: [
             { id: "rente_ned", type: "yesno", points: 1, text: "Kommer Norges Bank til å sette ned styringsrenten i løpet av 2027?" },
             {
-              id: "rente_nivaa", type: "number", decimals: 1, unit: "%", points: 1,
+              id: "rente_nivaa", type: "number", decimals: 2, unit: "%", points: 1,
               results: { histogram: { bin: 0.25 } },
               text: "Hva er styringsrenten per 1. desember 2027?",
-              help: "Svar med én desimal, f.eks. 3,5.",
+              help: "Svar med to desimaler, f.eks. 3,25.",
             },
             {
               id: "strompris", type: "yesno", points: 1,
