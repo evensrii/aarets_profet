@@ -13,13 +13,16 @@ window.QUIZ_CONFIG = {
   // Holder kladd og «har svart» i nettleseren adskilt fra vennegjengens quiz
   storageKey: "foreldre",
 
+  // Eksempel på parsvar i navnefeltet
+  pairExample: "Jan og Bente",
+
   title: "Årets profet 2027",
 
   // Etter dette tidspunktet viser siden ikke lenger skjemaet.
   deadline: "2026-12-30T23:59:59+01:00",
 
   // Valgfritt: hvem som skal svare. Brukes til å vise hvem vi venter på.
-  // Svarer to sammen (f.eks. «Helene og Øyvind»), regnes begge som ferdige.
+  // Svarer to sammen (f.eks. «Jan og Bente»), regnes begge som ferdige.
   participants: [
     "Halfdan", "Ragnhild", "Ingrid", "Per", "Kari",
   ],
@@ -30,7 +33,6 @@ window.QUIZ_CONFIG = {
     lead: "Velkommen til årets spådomsquiz!\nHer kommer en liten «quiz» om det kommende året. Hvem blir «Årets profet 2027»?",
     // Et avsnitt kan være en tekst, eller { text: "...", bold: true } for fet skrift.
     paragraphs: [
-      "De inviterte er alle medlemmene i «Sosialtråden, versjon Larvik», og min bror, Ole.",
       "Ingen får se hverandres svar før svarfristen har gått ut. Da vil svarene være synlige for alle.",
       { text: "Man kan svare selv eller parvis. Og husk, den som intet våger, intet vinner!", bold: true },
     ],
