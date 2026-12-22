@@ -17,6 +17,14 @@ window.QUIZ_CONFIG = {
 
   title: "Årets profet 2027",
 
+  // Etter fristen: svarene eksporteres fra admin-siden («Last ned JSON») og legges i repoet med dette navnet.
+  // Finnes fila, leser siden svarene derfra i stedet for fra databasen.
+  answersFile: "svar.json",
+
+  // Fasiten: publiserte Google-ark som CSV (Fil → Del → Publiser på nettet). Tom = ingen poengtavle ennå.
+  // Flere adresser slås sammen, f.eks. felles fasit for Del 1 og egen fasit for resten.
+  fasitUrl: [],
+
   // Etter dette tidspunktet viser siden ikke lenger skjemaet.
   deadline: "2026-12-30T23:59:59+01:00",
 
@@ -227,7 +235,7 @@ window.QUIZ_CONFIG = {
           questions: [
             { id: "varmerekord", type: "yesno", points: 1, text: "Blir det satt ny varmerekord i Norge?" },
             {
-              id: "temp_oslo", type: "number", decimals: 1, unit: "°C", points: 2,
+              id: "temp_oslo", type: "number", decimals: 1, unit: "°C", points: 2, closest: 1, tiebreaker: true,
               results: { histogram: { bin: 1 } },
               text: "Hva blir høyeste målte temperatur i Oslo?",
               help: "Tiebreaker! Ved poengdeling i quizen vinner den som er nærmest her. Svar med én desimal, f.eks. 31,4.",

@@ -78,3 +78,25 @@ Slett testsvarene fra admin-siden før du deler lenken.
   (**Eksporter resultatene**, som CSV for Excel eller som JSON).
 - Vil du kjøre en ny runde neste år, sletter du gamle svar i SQL Editor med
   `truncate public.submissions; update public.settings set revealed = false;`
+
+## Poengtavle gjennom året
+
+**Svarene.** Etter fristen laster du ned svarene fra admin-siden («Last ned JSON») og legger fila i repoet som
+`svar.json` (foreldrequizen: `foreldre/svar.json`). Siden leser da svarene fra fila og trenger ikke databasen lenger.
+NB: repoet er offentlig, så svarene blir liggende åpent på GitHub.
+
+**Fasiten** føres i et Google-ark med én fane per del: `Verden` (Del 1, felles for begge quizene),
+`Venner` og `Foreldre` (resten). Hver fane publiseres som CSV (Fil → Del → Publiser på nettet → fanen → CSV),
+og adressene står i `fasitUrl` i config.js. Kolonner:
+
+| Kolonne | Innhold |
+|---|---|
+| `id` | spørsmålets id (ikke endre) |
+| `fasit` | riktig svar. Tomt = ikke avgjort. Flere riktige svar skilles med `;` (f.eks. dødsfall: `Dolly Parton; Kong Harald`) |
+| `avgjort` | `ja` når svaret er endelig. Ja/Nei- og valgspørsmål regnes som avgjort så snart fasit er fylt ut |
+| `poeng` | manuelle poeng som overstyrer utregningen: `Even: 5; Tina: 3` (brukes på profetien og i tvilstilfeller) |
+| `dato` | når det skjedde, f.eks. `14.03.2027` (vises under «Siste nytt») |
+| `kommentar` | valgfri forklaring |
+
+Poengene regnes ut i nettleseren hver gang siden åpnes. Tekstsvar tåler små skrivefeil, bare fornavn
+(hvis det er entydig) og bare etternavn. Google oppdaterer det publiserte arket etter ca. 5 minutter.

@@ -1,5 +1,5 @@
 (function () {
-  const { C, rpc, el, formatAnswer } = Quiz;
+  const { C, rpc, el, formatAnswer, resultOptions, key, close, canonicalList, matchCanonical } = Quiz;
   const statusBox = document.getElementById("status");
   const main = document.getElementById("main");
   // storageKey skiller quizer på samme nettsted (f.eks. /foreldre/) fra hverandre i nettleseren
@@ -24,6 +24,12 @@
     if (!Quiz.configured()) {
       main.replaceChildren(Quiz.notConfiguredNotice());
       return;
+    }
+    // Etter fristen kan svarene ligge som en fil i repoet (svar.json), og da trengs ikke databasen
+    if (C.answersFile && mode !== "results" && Quiz.deadlinePassed() && !answersFileMissing) {
+      const fromFile = await loadAnswersFile();
+      if (fromFile) { stopPolling(); renderResults(fromFile); return; }
+      answersFileMissing = true;
     }
     let status;
     try {
@@ -323,14 +329,40 @@
   }
 
   // ---------------------------------------------------------------- resultater
-  function renderResults(rows) {
+  // Svarfila er eksporten fra admin-siden («Last ned JSON»). Finnes den ikke, brukes databasen.
+  async function loadAnswersFile() {
+    try {
+      const res = await fetch(C.answersFile, { cache: "no-store" });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const rows = Array.isArray(data) ? data : data.submissions;
+      return Array.isArray(rows) ? rows : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let answersFileMissing = false;
+  let SC = null; // poengutregningen, når fasiten er hentet
+
+  async function renderResults(rows) {
     mode = "results";
+    let fasitError = null;
+    if (C.fasitUrl && Quiz.score) {
+      try {
+        const fasit = await Quiz.loadFasit();
+        if (fasit) SC = Quiz.score(rows, fasit);
+      } catch (e) {
+        fasitError = e.message;
+      }
+    }
     // Svarfrist-flisen byttes ut med en flis om at svarene er avslørt, over fasit-datoen
     const revealedTile = el("div", { class: "date-tile primary revealed" },
       el("span", { class: "date-label" }, "Svarfristen er ute"),
       el("span", { class: "date-value" }, "Svarene er avslørt 🎉"),
       el("span", { class: "date-detail" },
-        `${rows.length} ${rows.length === 1 ? "deltaker" : "deltakere"} har svart. Se alle svarene under.`));
+        `${rows.length} ${rows.length === 1 ? "deltaker" : "deltakere"} har svart. ` +
+        (SC ? "Poengtavlen oppdateres etter hvert som fasiten fylles ut." : "Se alle svarene under.")));
     const oldTile = document.querySelector(".date-tile.primary");
     if (oldTile) {
       oldTile.parentNode.classList.add("single");
@@ -342,9 +374,10 @@
 
     const content = el("div");
     const tabs = [
+      SC ? ["Poengtavle", () => scoreboard(rows)] : null,
       ["Per spørsmål", () => byQuestion(rows)],
       ["Per person", () => byPerson(rows)],
-    ];
+    ].filter(Boolean);
     const tabButtons = tabs.map(([label, render], i) =>
       el("button", {
         class: "tab" + (i === 0 ? " active" : ""),
@@ -355,8 +388,10 @@
         },
       }, label));
 
-    content.replaceChildren(byQuestion(rows));
-    main.replaceChildren(el("div", { class: "tabs" }, tabButtons), content);
+    content.replaceChildren(tabs[0][1]());
+    main.replaceChildren(...[
+      fasitError ? el("div", { class: "card error" }, fasitError + " Viser svarene uten poeng.") : null,
+      el("div", { class: "tabs" }, tabButtons), content].filter(Boolean));
   }
 
   function byQuestion(rows) {
@@ -369,7 +404,7 @@
       else body = el("ul", { class: "answers" }, rows.map((r) =>
         el("li", {}, el("span", { class: "who" }, r.name), el("span", { class: "what" }, formatAnswer(q, r.answers[q.id])))));
       return el("section", { class: "card result" },
-        el("div", { class: "result-head" }, Quiz.questionHeading(q)), Quiz.questionNotes(q), body);
+        el("div", { class: "result-head" }, Quiz.questionHeading(q)), Quiz.questionNotes(q), fasitLine(q), body);
     }));
   }
 
@@ -387,12 +422,12 @@
     if (resultOptions(q).sortByCount) entries.sort((x, y) => y[1].length - x[1].length);  // stabil: likt antall beholder rekkefølgen
     return el("div", { class: "bars" },
       entries.map(([opt, names]) =>
-        el("div", { class: "bar-row" + (names.length ? "" : " empty") },
+        el("div", { class: "bar-row" + (names.length ? "" : " empty") + (isTruth(q, opt) ? " correct" : "") },
           el("div", { class: "bar-label" },
             el("span", { class: "bar-title" },
               q.posters && q.posters[opt] ? el("img", { class: "thumb", src: q.posters[opt], alt: "", loading: "lazy", referrerpolicy: "no-referrer" }) : null,
               el("span", {}, opt)),
-            el("span", { class: "count" }, String(names.length))),
+            el("span", { class: "count" }, isTruth(q, opt) ? "✓ " + names.length : String(names.length))),
           el("div", { class: "bar" }, el("div", { class: "fill", style: `width:${(names.length / total) * 100}%` })),
           names.length ? el("div", { class: "bar-names" }, names.join(", ")) : null)),
       blank.length ? el("p", { class: "muted small" }, "Ikke svart: " + blank.join(", ")) : null);
@@ -424,64 +459,7 @@
   }
 
   // ---------------------------------------------------------------- resultatgrafer
-  // Innstillinger fra spørsmålet, eller fra delen det står i (gjelder da tekstspørsmålene)
-  function resultOptions(q) {
-    if (q.results) return q.results;
-    if (q.type === "text" && q.section && q.section.results) return q.section.results;
-    return {};
-  }
-
-  // Sammenligningsnøkkel: små bokstaver, uten aksenter, tegn og «FC»
-  function key(s) {
-    return String(s).toLowerCase()
-      .replace(/ø/g, "o").replace(/æ/g, "ae").replace(/å/g, "a")
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9 ]+/g, " ")
-      .replace(/\b(a?fc|f c)\b/g, " ")
-      .replace(/\s+/g, " ").trim();
-  }
-
-  // Antall skrivefeil mellom to ord (ombyttede nabobokstaver, «Arsneal», teller som én)
-  function distance(a, b) {
-    if (a === b) return 0;
-    let prev2 = null;
-    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
-    for (let i = 1; i <= a.length; i++) {
-      const cur = [i];
-      for (let j = 1; j <= b.length; j++) {
-        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-        if (prev2 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
-      }
-      prev2 = prev;
-      prev = cur;
-    }
-    return prev[b.length];
-  }
-  // Hvor mange skrivefeil som tåles, etter lengden på ordet
-  const tolerance = (k) => (k.length <= 3 ? 0 : k.length <= 6 ? 1 : 2);
-  const close = (a, b) => distance(a, b) <= Math.min(tolerance(a), tolerance(b));
-
-  // Kjente navn (deltakere eller en liste i config) som svarene kan slås sammen med
-  function canonicalList(opts) {
-    if (opts.canonical === "participants") return (C.participants || []).map((name) => ({ name }));
-    return opts.canonical || [];
-  }
-  // Finner det kjente navnet et svar passer best med. Uklare treff («Thomas» når det finnes tre) gir null.
-  function matchCanonical(k, list) {
-    const score = (c) => {
-      let best = Infinity;
-      for (const ck of [c.name, ...(c.aliases || [])].map(key)) {
-        if (ck === k) return 0;
-        if (close(k, ck)) best = Math.min(best, distance(k, ck));
-      }
-      // bare fornavnet holder også («Tom» → «Tom Håkon»)
-      if (key(c.name).split(" ")[0] === k) best = Math.min(best, 0.5);
-      return best;
-    };
-    const scored = list.map((c) => ({ c, s: score(c) })).filter((x) => x.s < Infinity).sort((x, y) => x.s - y.s);
-    if (!scored.length || (scored[1] && scored[1].s === scored[0].s)) return null;
-    return scored[0].c;
-  }
+  // ---- svar-sammenligning (resultOptions, key, close, matchCanonical) ligger i common.js ----
 
   // Slår sammen like svar (også med små skrivefeil). Gir [{ label, logo, names }], mest nevnt først.
   function groupAnswers(q, rows, opts) {
@@ -581,12 +559,78 @@
       el("p", { class: "muted small chart-note" }, "Hver søyle er et intervall på " + fmt(bin) + unit + ", fra tallet under søylen."));
   }
 
+  // ---------------------------------------------------------------- poeng
+  const pointsWord = (n) => `${String(n).replace(".", ",")} poeng`;
+  const personTotal = (name) => (SC.board.find((t) => t.name === name) || { points: 0 }).points;
+  const isTruth = (q, opt) => !!SC && SC.byQuestion.get(q.id).hasTruth &&
+    SC.byQuestion.get(q.id).truth.split(/\s*;\s*/).some((t) => key(t) === key(opt));
+  const truthText = (info) => info.q.type === "number" && info.hasTruth
+    ? formatAnswer(info.q, Number(info.truth.replace(",", "."))) : info.truth.split(/\s*;\s*/).join(", ");
+  const winners = (info) => [...info.points].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "nb"))
+    .map(([name, p]) => `${name} (${String(p).replace(".", ",")})`).join(", ");
+
+  // Linje under spørsmålet: fasit, status og hvem som fikk poeng
+  function fasitLine(q) {
+    if (!SC) return null;
+    const info = SC.byQuestion.get(q.id);
+    if (info.status === "åpen") return el("p", { class: "fasit open" }, el("span", { class: "fasit-chip" }, "Ikke avgjort ennå"));
+    return el("div", { class: "fasit " + (info.final ? "final" : "pending") },
+      el("p", {},
+        el("span", { class: "fasit-chip" }, info.final ? "Avgjort" : "Foreløpig"),
+        info.hasTruth ? [" ", el("strong", {}, "Fasit: "), truthText(info)] : null),
+      el("p", { class: "small" }, info.points.size ? "Poeng: " + winners(info) : "Ingen har fått poeng her."),
+      info.kommentar ? el("p", { class: "muted small" }, info.kommentar) : null);
+  }
+
+  function scoreboard(rows) {
+    const top = Math.max(1, ...SC.board.map((t) => t.points));
+    const leaderTie = SC.board.length > 1 && SC.board[0].points === SC.board[1].points && SC.board[0].points > 0;
+    const tb = SC.tiebreak;
+    return el("div", {},
+      el("section", { class: "card board-card" },
+        el("div", { class: "board-head" },
+          el("h2", {}, "Poengtavle"),
+          el("span", { class: "board-progress" }, `${SC.settled} av ${SC.total} spørsmål avgjort`)),
+        el("div", { class: "progress" }, el("div", { class: "progress-fill", style: `width:${(SC.settled / SC.total) * 100}%` })),
+        el("ol", { class: "board" }, SC.board.map((t) =>
+          el("li", { class: "board-row" + (t.rank === 1 && t.points > 0 ? " leader" : "") },
+            el("span", { class: "board-rank" }, t.rank === 1 && t.points > 0 ? "🏆" : String(t.rank)),
+            el("span", { class: "board-name" }, t.name,
+              el("span", { class: "board-left" }, t.possible ? `kan få inntil ${String(t.possible).replace(".", ",")} til` : "ferdig")),
+            el("span", { class: "board-bar" }, el("span", { class: "board-fill", style: `width:${(t.points / top) * 100}%` })),
+            el("span", { class: "board-points" }, String(t.points).replace(".", ","))))),
+        leaderTie && tb
+          ? el("p", { class: "muted small" }, SC.tbTruth != null
+              ? `Poenglikhet avgjøres av spørsmål ${tb.num} (${tb.text.replace(/\?$/, "").toLowerCase()}): den som var nærmest står først.`
+              : `Ved poenglikhet når året er omme, vinner den som er nærmest på spørsmål ${tb.num}.`)
+          : null),
+      SC.news.length
+        ? el("section", { class: "card news" },
+            el("h2", {}, "Siste nytt"),
+            el("ul", { class: "news-list" }, SC.news.map((info) =>
+              el("li", {},
+                el("span", { class: "news-date" }, info.when ? info.when.toLocaleDateString("nb-NO", { day: "numeric", month: "short" }) : ""),
+                el("div", {},
+                  el("div", {}, el("span", { class: "qnum mini" }, String(info.q.num)), " ", info.q.text),
+                  el("div", { class: "small" },
+                    el("span", { class: "fasit-chip" + (info.final ? "" : " pending") }, info.final ? "Avgjort" : "Foreløpig"),
+                    info.hasTruth ? [" ", el("strong", {}, truthText(info))] : null,
+                    info.kommentar ? " – " + info.kommentar : null),
+                  el("div", { class: "muted small" }, info.points.size ? "Poeng: " + winners(info) : "Ingen traff."))))))
+        : el("section", { class: "card news" }, el("p", { class: "muted" }, "Ingen spørsmål er avgjort ennå. Følg med!")));
+  }
+
   function byPerson(rows) {
     return el("div", { class: "people" }, rows.map((r) =>
       el("section", { class: "card person" },
-        el("h3", {}, r.name),
-        el("ol", {}, Quiz.questions.map((q) =>
-          el("li", {}, el("div", { class: "muted small" }, q.text), el("div", { class: "what" }, formatAnswer(q, r.answers[q.id]))))))));
+        el("h3", {}, r.name, SC ? el("span", { class: "person-points" }, pointsWord(personTotal(r.name))) : null),
+        el("ol", {}, Quiz.questions.map((q) => {
+          const pts = SC ? SC.byQuestion.get(q.id).points.get(r.name) : null;
+          return el("li", { class: pts ? "hit" : null },
+            el("div", { class: "muted small" }, q.text),
+            el("div", { class: "what" }, formatAnswer(q, r.answers[q.id]),
+              pts ? el("span", { class: "hit-badge" }, "✓ " + pointsWord(pts)) : null));
+        })))));
   }
 
   // Oppdater straks fanen blir synlig igjen (f.eks. når mobilen låses opp)

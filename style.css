@@ -763,3 +763,52 @@ fieldset.question { transition: opacity 0.2s; }
 
 /* Ingen nedoverpil i navnefeltet (forslagene fra listen vises fortsatt mens man skriver) */
 input[list]::-webkit-calendar-picker-indicator { display: none !important; opacity: 0; }
+
+/* ---------- Poengtavle og fasit ---------- */
+.board-card h2, .news h2 { margin: 0; font-size: 1.25rem; color: var(--green-dark); }
+.board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.board-progress { font-size: 0.88rem; font-weight: 500; color: var(--green); }
+.board { list-style: none; margin: 4px 0 8px; padding: 0; }
+.board-row {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) minmax(60px, 34%) 2.6em;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.board-row:last-child { border-bottom: none; }
+.board-rank { text-align: center; font-weight: 700; color: var(--muted); }
+.board-name { font-weight: 500; display: flex; flex-direction: column; line-height: 1.3; }
+.board-left { font-size: 0.78rem; font-weight: 400; color: var(--muted); }
+.board-bar { height: 10px; background: var(--green-soft); border-radius: 999px; overflow: hidden; }
+.board-fill { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+.board-points { text-align: right; font-weight: 700; font-size: 1.1rem; color: var(--green-dark); font-variant-numeric: tabular-nums; }
+.board-row.leader .board-name { font-weight: 700; color: var(--red); }
+.board-row.leader .board-fill { background: var(--red); }
+
+.fasit { margin: 10px 0 14px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--gold-soft); }
+.fasit p { margin: 2px 0; }
+.fasit.final { background: var(--green-soft); }
+.fasit.open { background: none; padding: 0; margin: 8px 0 12px; }
+.fasit-chip {
+  display: inline-block; padding: 1px 9px; border-radius: 999px;
+  font-size: 0.76rem; font-weight: 700; letter-spacing: 0.02em;
+  background: var(--gold); color: #fff;
+}
+.fasit.final .fasit-chip, .news .fasit-chip { background: var(--green); }
+.news .fasit-chip.pending { background: var(--gold); }
+.fasit.open .fasit-chip { background: var(--line); color: var(--muted); }
+.bar-row.correct .bar-title { font-weight: 700; color: var(--green-dark); }
+.bar-row.correct .fill { background: var(--gold); }
+
+.news-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.news-list > li { display: grid; grid-template-columns: 4.2em 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.news-list > li:last-child { border-bottom: none; }
+.news-list .small { margin-top: 3px; }
+.news-date { font-size: 0.85rem; font-weight: 700; color: var(--red); padding-top: 2px; }
+.qnum.mini { width: 1.6em; height: 1.6em; font-size: 0.75rem; vertical-align: middle; }
+
+.person-points { float: right; font-size: 0.95rem; color: var(--green); }
+.person li.hit .what { color: var(--green-dark); font-weight: 500; }
+.hit-badge { margin-left: 8px; font-size: 0.78rem; font-weight: 700; color: var(--green); white-space: nowrap; }

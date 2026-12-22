@@ -265,6 +265,66 @@ window.Quiz = (function () {
       })));
   }
 
+  // ---- sammenligning av svar (brukes av resultatsiden og poengutregningen) ----
+  // Innstillinger fra spørsmålet, eller fra delen det står i (gjelder da tekstspørsmålene)
+  function resultOptions(q) {
+    if (q.results) return q.results;
+    if (q.type === "text" && q.section && q.section.results) return q.section.results;
+    return {};
+  }
+
+  // Sammenligningsnøkkel: små bokstaver, uten aksenter, tegn og «FC»
+  function key(s) {
+    return String(s).toLowerCase()
+      .replace(/ø/g, "o").replace(/æ/g, "ae").replace(/å/g, "a")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9 ]+/g, " ")
+      .replace(/\b(a?fc|f c)\b/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  // Antall skrivefeil mellom to ord (ombyttede nabobokstaver, «Arsneal», teller som én)
+  function distance(a, b) {
+    if (a === b) return 0;
+    let prev2 = null;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (prev2 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
+      }
+      prev2 = prev;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // Hvor mange skrivefeil som tåles, etter lengden på ordet
+  const tolerance = (k) => (k.length <= 3 ? 0 : k.length <= 6 ? 1 : 2);
+  const close = (a, b) => distance(a, b) <= Math.min(tolerance(a), tolerance(b));
+
+  // Kjente navn (deltakere eller en liste i config) som svarene kan slås sammen med
+  function canonicalList(opts) {
+    if (opts.canonical === "participants") return (C.participants || []).map((name) => ({ name }));
+    return opts.canonical || [];
+  }
+  // Finner det kjente navnet et svar passer best med. Uklare treff («Thomas» når det finnes tre) gir null.
+  function matchCanonical(k, list) {
+    const score = (c) => {
+      let best = Infinity;
+      for (const ck of [c.name, ...(c.aliases || [])].map(key)) {
+        if (ck === k) return 0;
+        if (close(k, ck)) best = Math.min(best, distance(k, ck));
+      }
+      // bare fornavnet holder også («Tom» → «Tom Håkon»)
+      if (key(c.name).split(" ")[0] === k) best = Math.min(best, 0.5);
+      return best;
+    };
+    const scored = list.map((c) => ({ c, s: score(c) })).filter((x) => x.s < Infinity).sort((x, y) => x.s - y.s);
+    if (!scored.length || (scored[1] && scored[1].s === scored[0].s)) return null;
+    return scored[0].c;
+  }
+
   function notConfiguredNotice() {
     return el("div", { class: "card notice" },
       el("h2", {}, "Ikke koblet til databasen ennå"),
@@ -275,5 +335,6 @@ window.Quiz = (function () {
     C, questions, configured, rpc, el, formatAnswer, missing, hasAnswered, invitedBox, notConfiguredNotice,
     pointsText, maxPoints, questionHeading, questionNotes, grouped, fillRefs,
     deadlinePassed, introBlock,
+    resultOptions, key, distance, close, canonicalList, matchCanonical,
   };
 })();
