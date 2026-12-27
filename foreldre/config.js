@@ -84,8 +84,8 @@ window.QUIZ_CONFIG = {
               help: "Kongressen overkjørte Trumps veto mot å frigi de resterende Epstein-filene, men han truer med å ta det til retten.",
             },
             { id: "riksrett", type: "yesno", points: 1, text: "Blir Donald Trump stilt for riksrett i 2027?" },
-            { id: "ukraina", type: "yesno", points: 1, text: "Blir det fred (vedvarende våpenhvile/fredsavtale) i Ukraina i løpet av 2027?" },
             { id: "zelenskyj", type: "yesno", points: 1, text: "Er Volodymyr Zelenskyy president i Ukraina 1. desember 2027?" },
+            { id: "ukraina", type: "yesno", points: 1, text: "Blir det fred (vedvarende våpenhvile/fredsavtale) i Ukraina i løpet av 2027?" },
             { id: "taiwan", type: "yesno", points: 1, text: "Blir Taiwan invadert av Kina i 2027?" },
             {
               id: "cyberangrep", type: "yesno", points: 1,
