@@ -79,24 +79,13 @@ window.QUIZ_CONFIG = {
             { id: "trump", type: "yesno", points: 1, text: "Er Donald Trump USAs president 1. desember 2027?" },
             { id: "store", type: "yesno", points: 1, text: "Er Jonas Gahr Støre statsminister 1. desember 2027?" },
             {
-              id: "superintelligens", type: "yesno", points: 1,
-              text: "Blir 2027 året vitenskapen enes om at vi har nådd superintelligens?",
-              help: "Superintelligens er kunstig intelligens som er klart smartere enn de flinkeste menneskene på nesten alle områder, fra forskning og strategi til kreativitet.",
-            },
-            {
               id: "epstein", type: "yesno", points: 1,
               text: "Blir de resterende Epstein-filene frigitt i 2027?",
               help: "Kongressen overkjørte Trumps veto mot å frigi de resterende Epstein-filene, men han truer med å ta det til retten.",
             },
-            {
-              id: "epstein_nordmenn", type: "multitext", count: 3, points: 3, pointsLabel: "1 poeng per riktig",
-              required: false, dependsOn: { id: "epstein", value: "Ja" },
-              text: "Hvis ja, hvilke nordmenn viser seg å være nevnt/bli involvert?",
-              help: "Skriv opptil tre navn. Det må være personer som ikke allerede er kjent for å være nevnt i eller involvert i saken.",
-            },
             { id: "riksrett", type: "yesno", points: 1, text: "Blir Donald Trump stilt for riksrett i 2027?" },
             { id: "ukraina", type: "yesno", points: 1, text: "Blir det fred (vedvarende våpenhvile/fredsavtale) i Ukraina i løpet av 2027?" },
-            { id: "putin", type: "yesno", points: 1, text: "Er Vladimir Putin president i Russland 1. desember 2027?" },
+            { id: "zelenskyj", type: "yesno", points: 1, text: "Er Volodymyr Zelenskyy president i Ukraina 1. desember 2027?" },
             { id: "taiwan", type: "yesno", points: 1, text: "Blir Taiwan invadert av Kina i 2027?" },
             {
               id: "cyberangrep", type: "yesno", points: 1,
@@ -121,6 +110,10 @@ window.QUIZ_CONFIG = {
               text: "Blir det i løpet av 2027 satt ny rekord for den høyeste strømprisen i én enkelt time i vårt prisområde?",
               help: "Gjelder spotprisen i øre/kWh, uten nettleie og avgifter.",
             },
+            {
+              id: "fossilsubsidier", type: "choice", points: 1, options: ["Øke", "Minke"],
+              text: "Vil subsidieringen av fossilt brennstoff øke eller minke i det neste statsbudsjettet?",
+            },
           ],
         },
         {
@@ -130,27 +123,6 @@ window.QUIZ_CONFIG = {
             { id: "krigsfilmer", type: "yesno", points: 1, text: "Kommer det minst to nye, norske kinofilmer om andre verdenskrig?" },
             { id: "eurovision_topp10", type: "yesno", points: 1, text: "Havner Norge blant topp 10 i Eurovision Song Contest?" },
             { id: "ki_vgl", type: "yesno", points: 1, text: "Når en sang laget kun av kunstig intelligens topp 10 på VG-lista?" },
-            {
-              id: "kinofilm", type: "choice", points: 1,
-              results: { sortByCount: true },
-              text: "Hvilken av disse filmene trekker flest kinobesøkende i premierehelgen?",
-              options: [
-                "Avengers: Secret Wars",
-                "Spider-Man: Beyond the Spider-Verse",
-                "A Minecraft Movie Squared",
-                "Man of Tomorrow (Superman)",
-                "The Lord of the Rings: The Hunt for Gollum",
-              ],
-              // Bilder fra Wikipedia. Mangler et bilde, vises et kort med tittelen i stedet.
-              posters: {
-                "Avengers: Secret Wars": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Avengers_Secret_Wars_logo.jpg",
-                "Spider-Man: Beyond the Spider-Verse": "https://upload.wikimedia.org/wikipedia/en/0/0f/Spider-Man_Beyond_the_Spider-Verse_poster.jpg",
-                "A Minecraft Movie Squared": "https://upload.wikimedia.org/wikipedia/en/c/c9/A_Minecraft_Movie_Squared_logo.jpeg",
-                // Ingen plakat ennå: Superman-skuespiller David Corenswet og Ringen (frie bilder fra Wikimedia Commons)
-                "Man of Tomorrow (Superman)": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/David_Corenswet_-_Mr_Irrelevant.jpg/500px-David_Corenswet_-_Mr_Irrelevant.jpg",
-                "The Lord of the Rings: The Hunt for Gollum": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/One_Ring_Blender_Render.png/500px-One_Ring_Blender_Render.png",
-              },
-            },
             {
               id: "oscar", type: "choice", points: 1,
               results: { sortByCount: true },
@@ -227,6 +199,11 @@ window.QUIZ_CONFIG = {
                 ],
               },
             },
+            {
+              id: "haaland", type: "number", decimals: 0, unit: "mål", points: 2, closest: 1,
+              text: "Hvor mange mål skårer Haaland for landslaget i 2027?",
+              scoring: "2 poeng for riktig, 1 poeng for nærmeste.",
+            },
             { id: "vm_kvinner", type: "yesno", points: 1, text: "Går Norge videre fra gruppespillet i fotball-VM for kvinner i 2027?" },
           ],
         },
@@ -250,22 +227,26 @@ window.QUIZ_CONFIG = {
               id: "dodsfall", type: "multitext", count: 3, points: 6, pointsLabel: "2 poeng per riktig",
               text: "Gjett tre nasjonalt eller internasjonalt kjente personer som dør i løpet av 2027.",
             },
-            { id: "time_poty", type: "text", points: 3, text: "Hvem kåres av Time Magazine til «Person of the Year» i 2027?" },
           ],
         },
       ],
     },
     {
       title: "Del 2: Vennegjengen",
-      intro: "Svar med et navn fra gjengen. Du kan ikke svare deg selv, egen partner eller noen du allerede vet at det gjelder. Et navn kreves, «Ingen» er ikke et gyldig svar.",
       requireName: true, // tekstsvar som «Ingen», «Ikke noen» osv. avvises (også i databasen, for id-er som starter med gjeng_)
       // På resultatsiden slås navn sammen med deltakerlisten (også bare fornavn og skrivefeil)
       results: { canonical: "participants" },
-      // PLASSHOLDERE: byttes ut med de ekte spørsmålene. Navnespørsmål må ha id som starter med «gjeng_».
+      // Navnespørsmål må ha id som starter med «gjeng_» (sjekkes i databasen). Andre spørsmål må IKKE ha det.
       questions: [
-        { id: "gjeng_reise", type: "text", points: 1, text: "Hvem reiser lengst vekk fra Norge?" },
-        { id: "gjeng_kjaeledyr", type: "text", points: 1, text: "Hvem skaffer seg (nytt) kjæledyr?" },
-        { id: "gjeng_jobb", type: "text", points: 1, text: "Hvem får ny jobb?" },
+        {
+          id: "gjeng_reise", type: "text", points: 1, text: "Hvem reiser lengst vekk fra Norge?",
+          help: "Svar med et navn fra gjengen. Du kan ikke svare deg selv, egen partner eller noen du allerede vet at det gjelder. «Ingen» er ikke et gyldig svar.",
+        },
+        { id: "barnebarn", type: "number", decimals: 0, points: 1, text: "Hvor mange barnebarn har Gerd Astrid og Arne Jørgen ved utgangen av 2027?" },
+        { id: "fugler", type: "number", decimals: 0, points: 1, text: "Hvor mange fugler skyter Halfdan i løpet av 2027?" },
+        { id: "skiloyper", type: "yesno", points: 1, text: "Blir det kjørt opp skiløyper over Brunlajordene i løpet av 2027?" },
+        { id: "elsykler", type: "number", decimals: 0, points: 1, text: "Hvor mange nye elsykler blir kjøpt i denne gjengen i løpet av 2027?" },
+        { id: "nedleggelser", type: "number", decimals: 0, points: 1, text: "Hvor mange barnehager og skoler (totalt) vil bli vedtatt nedlagt i det neste kommunebudsjettet?" },
       ],
     },
     {

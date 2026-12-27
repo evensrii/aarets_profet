@@ -182,9 +182,9 @@
         input = el("textarea", { name, rows: "4", required, maxlength: "2000" });
         input.value = saved || "";
       } else if (q.type === "number") {
-        const step = q.decimals ? String(Math.pow(10, -q.decimals)) : "any";
+        const step = q.decimals != null ? String(Math.pow(10, -q.decimals)) : "any";
         input = el("div", { class: "number-row" },
-          el("input", { type: "number", step, name, required, inputmode: "decimal" }),
+          el("input", { type: "number", step, name, required, inputmode: q.decimals === 0 ? "numeric" : "decimal", min: q.decimals === 0 ? "0" : null }),
           q.unit ? el("span", { class: "unit" }, q.unit) : null);
         if (saved != null) input.querySelector("input").value = saved;
       } else if (q.type === "multitext") {
