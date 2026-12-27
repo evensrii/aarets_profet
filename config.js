@@ -26,7 +26,7 @@ window.QUIZ_CONFIG = {
   participants: [
     "Astrid", "Eirik", "Elin", "Eline", "Elise", "Even", "Gaute", "Helene", "Ida",
     "Joakim", "Julie", "Kristin", "Kristine", "Lars", "Mari", "Martin", "Ola", "Ole",
-    "Solveig", "Sverre", "Thanh Ngan", "Thomas L", "Thomas S", "Thomas A", "Tina", "Tom Håkon",
+    "Solveig", "Sverre", "Thanh Ngan", "Thomas L", "Thomas S", "Thomas A", "Tina", "Tom Håkon", "Øyvind",
   ],
 
   // Introduksjonen øverst på siden.
