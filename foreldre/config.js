@@ -226,6 +226,12 @@ window.QUIZ_CONFIG = {
             {
               id: "dodsfall", type: "multitext", count: 3, points: 6, pointsLabel: "2 poeng per riktig",
               text: "Gjett tre nasjonalt eller internasjonalt kjente personer som dør i løpet av 2027.",
+              // Navn som er lette å stave feil slås sammen (og godkjennes mot fasiten). «Sir» foran navnet ignoreres.
+              results: {
+                canonical: [
+                  { name: "David Attenborough", aliases: ["Attenborough"], pattern: /\ba+t+[aeiou]+(n+|m+)b[aeiou]*r/ },
+                ],
+              },
             },
           ],
         },

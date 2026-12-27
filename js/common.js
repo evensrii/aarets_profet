@@ -280,7 +280,8 @@ window.Quiz = (function () {
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9 ]+/g, " ")
       .replace(/\b(a?fc|f c)\b/g, " ")
-      .replace(/\s+/g, " ").trim();
+      .replace(/\s+/g, " ").trim()
+      .replace(/^sir /, "");  // «Sir David Attenborough» = «David Attenborough»
   }
 
   // Antall skrivefeil mellom to ord (ombyttede nabobokstaver, «Arsneal», teller som én)
@@ -316,6 +317,8 @@ window.Quiz = (function () {
         if (ck === k) return 0;
         if (close(k, ck)) best = Math.min(best, distance(k, ck));
       }
+      // mønster for navn som er lette å stave feil («Atenborogh», «Attenbrough» …)
+      if (c.pattern && c.pattern.test(k)) best = Math.min(best, 0.25);
       // bare fornavnet holder også («Tom» → «Tom Håkon»)
       if (key(c.name).split(" ")[0] === k) best = Math.min(best, 0.5);
       return best;
