@@ -41,9 +41,9 @@ window.QUIZ_CONFIG = {
     lead: "Her kommer en liten «quiz» om det kommende året. Hvem blir «Årets profet 2027»?",
     // Et avsnitt kan være en tekst, eller { text: "...", bold: true } for fet skrift.
     paragraphs: [
-      "Velkommen til årets spådomsquiz!",
+      "Hvem i gjengen er mest klarsynt og vil bli «Årets profet 2027»?",
       "Ingen får se hverandres svar før svarfristen har gått ut. Da vil svarene være synlige for alle.",
-      { text: "Man kan svare selv eller parvis. Og husk, den som intet våger, intet vinner!", bold: true },
+      { text: "Den som intet våger, intet vinner!", bold: true },
     ],
     dates: [
       { label: "Svarfrist", value: "30. desember 2026", detail: "kl. 23.59", countdownTo: "2026-12-30T23:59:59+01:00" },
@@ -51,9 +51,8 @@ window.QUIZ_CONFIG = {
     ],
     rules: [
       "Alle spørsmål gjelder for 2027 hvis ikke annet er spesifisert.",
-      "I disse autoritære tider har Halfdan siste ord, selv om han deltar selv.",
-      "På spørsmålene som gjelder gjengen selv, er det ikke lov å svare seg selv, egen partner eller noen man allerede vet at det gjelder.",
       "Ved poenglikhet vinner den som var nærmest på {spm:temp_oslo} (høyeste temperatur).",
+      "Halfdan er både deltaker og dommer.",
       "Den med flest poeng kåres til «Årets profet 2027» og vinner en liten premie.",
     ],
   },
@@ -112,7 +111,8 @@ window.QUIZ_CONFIG = {
             },
             {
               id: "fossilsubsidier", type: "choice", points: 1, options: ["Øke", "Minke"],
-              text: "Vil subsidieringen av fossilt brennstoff øke eller minke i det neste statsbudsjettet?",
+              text: "Vil subsidieringen av fossilt brennstoff øke eller minke i det neste statsbudsjettet (2028)?",
+              help: "I det vedtatte statsbudsjettet for 2027 er avgiftene på fossil diesel redusert med 73 øre per liter.",
             },
           ],
         },
@@ -246,10 +246,10 @@ window.QUIZ_CONFIG = {
       questions: [
         {
           id: "gjeng_reise", type: "text", points: 1, text: "Hvem reiser lengst vekk fra Norge?",
-          help: "Svar med et navn fra gjengen. Du kan ikke svare deg selv, egen partner eller noen du allerede vet at det gjelder. «Ingen» er ikke et gyldig svar.",
+          help: "Svar med et navn fra gjengen. «Ingen» er ikke et gyldig svar.",
         },
-        { id: "barnebarn", type: "number", decimals: 0, points: 1, text: "Hvor mange barnebarn har Gerd Astrid og Arne Jørgen ved utgangen av 2027?" },
-        { id: "fugler", type: "number", decimals: 0, points: 1, text: "Hvor mange fugler skyter Halfdan i løpet av 2027?" },
+        { id: "barnebarn", type: "number", decimals: 0, points: 1, text: "Hvor mange nye barnebarn blir det i gjengen i løpet av 2027?" },
+        { id: "fugler", type: "number", decimals: 0, points: 1, text: "Hvor mange fugler skyter Gunnar i løpet av 2027?" },
         { id: "skiloyper", type: "yesno", points: 1, text: "Blir det kjørt opp skiløyper over Brunlajordene i løpet av 2027?" },
         { id: "elsykler", type: "number", decimals: 0, points: 1, text: "Hvor mange nye elsykler blir kjøpt i denne gjengen i løpet av 2027?" },
         { id: "nedleggelser", type: "number", decimals: 0, points: 1, text: "Hvor mange barnehager og skoler (totalt) vil bli vedtatt nedlagt i det neste kommunebudsjettet?" },
@@ -263,6 +263,18 @@ window.QUIZ_CONFIG = {
           text: "Årets profeti: Hva blir årets store overraskelse?",
           help: "I samfunnet generelt, ikke i vennegjengen. Halfdan avgjør hvem som kommer nærmest (om noen).",
           scoring: "3–5 poeng, avhengig av hvor imponerende forslaget som slår til er.",
+        },
+      ],
+    },
+    {
+      title: "Del 4: Årets profet",
+      requireName: true, // «Ingen» avvises, også i databasen (id-en starter med gjeng_)
+      results: { canonical: "participants" },
+      questions: [
+        {
+          id: "gjeng_profet", type: "text", points: 1,
+          text: "Hvem i gjengen blir årets profet 2027?",
+          help: "Svar med et navn fra gjengen. «Ingen» er ikke et gyldig svar.",
         },
       ],
     },
