@@ -237,7 +237,11 @@
       el("div", { class: "card" },
         el("label", { class: "field" },
           el("span", {}, "Navn"),
-          el("small", { class: "muted" }, (C.participants || []).length ? `Skriv navnet slik det står i listen over. Svarer dere parvis, skriv begge, f.eks. «${C.pairExample || "Helene og Øyvind"}».` : "Svarer dere parvis, skriv begge navnene."),
+          el("small", { class: "muted" }, [
+            (C.participants || []).length ? "Skriv navnet slik det står i listen over." : null,
+            // pairExample: false skjuler teksten om å svare parvis
+            C.pairExample === false ? null : `Svarer dere parvis, skriv begge, f.eks. «${C.pairExample || "Helene og Øyvind"}».`,
+          ].filter(Boolean).join(" ")),
           nameInput),
         el("datalist", { id: "participants" }, (C.participants || []).map((p) => el("option", { value: p })))),
       questionNodes,

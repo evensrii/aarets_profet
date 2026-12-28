@@ -13,7 +13,7 @@ window.QUIZ_CONFIG = {
   storageKey: "foreldre",
 
   // Eksempel på parsvar i navnefeltet
-  pairExample: "Jan og Bente",
+  pairExample: false, // ingen tekst om å svare parvis
 
   title: "Årets profet 2027",
 
