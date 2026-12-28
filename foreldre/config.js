@@ -26,7 +26,7 @@ window.QUIZ_CONFIG = {
   fasitUrl: [],
 
   // Etter dette tidspunktet viser siden ikke lenger skjemaet.
-  deadline: "2026-12-30T23:59:59+01:00",
+  deadline: "2026-12-31T18:00:00+01:00",
 
   // Valgfritt: hvem som skal svare. Brukes til å vise hvem vi venter på.
   // Svarer to sammen (f.eks. «Jan og Bente»), regnes begge som ferdige.
@@ -46,7 +46,7 @@ window.QUIZ_CONFIG = {
       { text: "Den som intet våger, intet vinner!", bold: true },
     ],
     dates: [
-      { label: "Svarfrist", value: "30. desember 2026", detail: "kl. 23.59", countdownTo: "2026-12-30T23:59:59+01:00" },
+      { label: "Svarfrist", value: "31. desember 2026", detail: "kl. 18.00", countdownTo: "2026-12-31T18:00:00+01:00" },
       { label: "Fasit gjøres opp", value: "30. desember 2027", detail: "Årets profet kåres 🏆" },
     ],
     rules: [
