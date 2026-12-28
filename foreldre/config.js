@@ -274,7 +274,6 @@ window.QUIZ_CONFIG = {
         {
           id: "gjeng_profet", type: "text", points: 1,
           text: "Hvem i gjengen blir årets profet 2027?",
-          help: "Svar med et navn fra gjengen. «Ingen» er ikke et gyldig svar.",
         },
       ],
     },
